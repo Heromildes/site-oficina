@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= content_for(:title) || "GL COMÉRCIO - Login" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <!-- TailwindCSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Alpine.js CDN -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+    <style type="text/tailwindcss">
+      @layer theme {
+        :root {
+          --primary-color: #FF6B35;
+          --secondary-color: #1A1A1A;
+        }
+      }
+      [x-cloak] { display: none !important; }
+    </style>
+  </head>
+
+  <body>
+    <%= yield %>
+  </body>
+</html>
+

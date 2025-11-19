@@ -1,0 +1,45 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  vehicle: one
+  vehicle_info: MyText
+  vehicle_plate: MyString
+  vehicle_mileage: MyString
+  client: one
+  client_name: MyString
+  client_cpf_cnpj: MyString
+  client_phone: MyString
+  client_address: MyText
+  client_request: MyText
+  services: MyText
+  additional_observations: MyText
+  delivery_date: 2025-11-18 11:33:38
+  payment_method: MyString
+  payment_methods: 
+  execution_status: MyString
+  total_value: 9.99
+  entry_date: 2025-11-18 11:33:38
+  operator_name: MyString
+  operator_username: MyString
+
+two:
+  vehicle: two
+  vehicle_info: MyText
+  vehicle_plate: MyString
+  vehicle_mileage: MyString
+  client: two
+  client_name: MyString
+  client_cpf_cnpj: MyString
+  client_phone: MyString
+  client_address: MyText
+  client_request: MyText
+  services: MyText
+  additional_observations: MyText
+  delivery_date: 2025-11-18 11:33:38
+  payment_method: MyString
+  payment_methods: 
+  execution_status: MyString
+  total_value: 9.99
+  entry_date: 2025-11-18 11:33:38
+  operator_name: MyString
+  operator_username: MyString

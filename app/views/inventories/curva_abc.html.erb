@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Relatório Curva ABC - GL COMÉRCIO</title>
+  <style>
+    @media print {
+      body { margin: 0; }
+      table { font-size: 10px; }
+      .no-print { display: none !important; }
+    }
+    body { font-family: Arial, sans-serif; margin: 0; }
+    .header { display: flex; align-items: center; gap: 15px; padding: 20px; background-color: #000000; color: #ffffff; margin-bottom: 20px; }
+    .header img { width: 60px; height: 60px; object-fit: contain; }
+    h1 { color: #ffffff; margin: 0; font-size: 24px; }
+    .content { margin: 20px; }
+    .summary { margin: 20px; padding: 15px; background-color: #f9f9f9; border: 1px solid #ddd; display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .summary-item { text-align: center; }
+    .summary-item strong { display: block; font-size: 18px; color: #1A1A1A; }
+    .summary-item span { font-size: 14px; color: #666; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 11px; }
+    th, td { border: 1px solid #ddd; padding: 6px; text-align: left; }
+    th { background-color: #f2f2f2; font-weight: bold; font-size: 10px; }
+    .low-stock { color: red; font-weight: bold; }
+    .no-print { margin: 20px; }
+    .btn { padding: 10px 20px; background-color: #FF6B35; color: white; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; }
+    .btn:hover { opacity: 0.9; }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <%= link_to inventories_path, class: "btn" do %>
+      ← Voltar
+    <% end %>
+    <button onclick="window.print()" class="btn" style="margin-left: 10px;">Imprimir</button>
+  </div>
+  
+  <div class="header">
+    <img src="/assets/logo-gl-branco.png" alt="GL COMÉRCIO Logo" onerror="this.style.display='none'">
+    <h1>Relatório Curva ABC - GL COMÉRCIO</h1>
+  </div>
+  
+  <div class="content">
+    <div class="summary">
+      <div class="summary-item">
+        <strong><%= @summary[:total_items] %></strong>
+        <span>Total de Itens</span>
+      </div>
+      <div class="summary-item">
+        <strong><%= @summary[:total_quantity].to_i %></strong>
+        <span>Total em Estoque</span>
+      </div>
+      <div class="summary-item">
+        <strong><%= @summary[:low_stock_items] %></strong>
+        <span>Itens com Baixo Estoque</span>
+      </div>
+      <div class="summary-item">
+        <strong>R$ <%= number_with_precision(@summary[:total_purchase_value], precision: 2) %></strong>
+        <span>Valor Total de Compra</span>
+      </div>
+      <div class="summary-item">
+        <strong>R$ <%= number_with_precision(@summary[:total_sale_value], precision: 2) %></strong>
+        <span>Valor Total de Venda</span>
+      </div>
+      <div class="summary-item">
+        <strong>R$ <%= number_with_precision(@summary[:total_profit], precision: 2) %></strong>
+        <span>Lucro Total Potencial</span>
+      </div>
+    </div>
+    
+    <% if @processed_items.any? %>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Código Interno</th>
+            <th>Descrição</th>
+            <th>Código de Barras</th>
+            <th>NCM</th>
+            <th>Preço Compra</th>
+            <th>Preço Venda</th>
+            <th>Quantidade</th>
+            <th>Qtd. Mínima</th>
+            <th>Localização</th>
+            <th>Fornecedor</th>
+            <th>Veículos Compatíveis</th>
+            <th>Última Compra</th>
+            <th>Margem %</th>
+            <th>Valor Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @processed_items.each_with_index do |item, index| %>
+            <tr>
+              <td><%= index + 1 %></td>
+              <td><%= item[:internal_code] %></td>
+              <td><%= item[:description] %></td>
+              <td><%= item[:barcode] || '-' %></td>
+              <td><%= item[:ncm] || '-' %></td>
+              <td style="text-align: right;">R$ <%= number_with_precision(item[:purchase_price], precision: 2) %></td>
+              <td style="text-align: right;">R$ <%= number_with_precision(item[:sale_price], precision: 2) %></td>
+              <td style="text-align: center;"><%= item[:quantity].to_i %></td>
+              <td style="text-align: center;"><%= item[:min_quantity].to_i %></td>
+              <td><%= item[:storage_location] || '-' %></td>
+              <td><%= item[:supplier] || '-' %></td>
+              <td><%= item[:compatible_vehicles] || '-' %></td>
+              <td><%= item[:last_purchase_date] ? item[:last_purchase_date].strftime('%d/%m/%Y') : '-' %></td>
+              <td style="text-align: right;"><%= number_with_precision(item[:profit_margin], precision: 2) %>%</td>
+              <td style="text-align: right;">R$ <%= number_with_precision(item[:total_value], precision: 2) %></td>
+              <td class="<%= 'low-stock' if item[:status] == 'Baixo Estoque' %>"><%= item[:status] %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    <% else %>
+      <p style="color: #999; margin-top: 20px;">Nenhum item encontrado no estoque.</p>
+    <% end %>
+  </div>
+</body>
+</html>
+

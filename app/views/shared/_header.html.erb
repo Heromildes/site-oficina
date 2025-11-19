@@ -1,0 +1,54 @@
+<header class="bg-[#1A1A1A] text-white shadow-lg">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-center justify-between h-16">
+      <div class="flex items-center space-x-3">
+        <img src="/assets/logo-gl-branco.png" alt="GL COMÉRCIO Logo" class="w-10 h-10 object-contain flex-shrink-0" />
+        <h1 class="text-2xl font-bold">GL COMÉRCIO</h1>
+      </div>
+      
+      <nav class="hidden md:flex space-x-1 flex-1 justify-center">
+        <%= link_to "Home", sistema_path, 
+            class: "px-4 py-2 rounded-lg transition-colors #{current_page?(sistema_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        
+        <% if has_permission?('clients') || admin? %>
+          <%= link_to "Clientes", clients_path, 
+              class: "px-4 py-2 rounded-lg transition-colors #{current_page?(clients_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        <% end %>
+        
+        <% if has_permission?('vehicles') || admin? %>
+          <%= link_to "Veículos", vehicles_path, 
+              class: "px-4 py-2 rounded-lg transition-colors #{current_page?(vehicles_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        <% end %>
+        
+        <% if has_permission?('orders') || admin? %>
+          <%= link_to "Ordens de Serviço", service_orders_path, 
+              class: "px-4 py-2 rounded-lg transition-colors #{current_page?(service_orders_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        <% end %>
+        
+        <% if has_permission?('inventory') || admin? %>
+          <%= link_to "Estoque", inventories_path, 
+              class: "px-4 py-2 rounded-lg transition-colors #{current_page?(inventories_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        <% end %>
+        
+        <% if has_permission?('financial') || admin? %>
+          <%= link_to "Financeiro", financial_transactions_path, 
+              class: "px-4 py-2 rounded-lg transition-colors #{current_page?(financial_transactions_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        <% end %>
+        
+        <% if has_permission?('users') || admin? %>
+          <%= link_to "Usuários", users_path, 
+              class: "px-4 py-2 rounded-lg transition-colors #{current_page?(users_path) ? 'bg-[#FF6B35] text-white' : 'text-gray-300 hover:bg-gray-700'}" %>
+        <% end %>
+      </nav>
+      
+      <div class="flex items-center">
+        <%= button_to destroy_user_session_path, method: :delete, 
+            class: "text-gray-300 hover:text-white flex items-center space-x-2 bg-transparent border-none cursor-pointer" do %>
+          <div class="icon-log-out text-lg"></div>
+          <span class="text-sm">Sair</span>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</header>
+

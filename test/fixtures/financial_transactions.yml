@@ -1,0 +1,29 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  type: 
+  description: MyText
+  observations: MyText
+  value: 9.99
+  date: 2025-11-18 11:33:43
+  category: MyString
+  payment_method: MyString
+  installments: 1
+  installment_value: 9.99
+  installment_dates: 
+  user: one
+  user_name: MyString
+
+two:
+  type: 
+  description: MyText
+  observations: MyText
+  value: 9.99
+  date: 2025-11-18 11:33:43
+  category: MyString
+  payment_method: MyString
+  installments: 1
+  installment_value: 9.99
+  installment_dates: 
+  user: two
+  user_name: MyString
