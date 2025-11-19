@@ -89,9 +89,7 @@ test:
 production:
   primary: &primary_production
     <<: *default
-    database: site_oficina_production
-    username: site_oficina
-    password: <%= ENV["SITE_OFICINA_DATABASE_PASSWORD"] %>
+    url: <%= ENV.fetch("DATABASE_URL") { "postgresql://localhost/site_oficina_production" } %>
   cache:
     <<: *primary_production
     database: site_oficina_production_cache
