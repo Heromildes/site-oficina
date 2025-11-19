@@ -24,7 +24,7 @@
       <div class="bg-black text-white print-header-black" style="background-color: #000000; padding: 0.7rem 1rem; margin-bottom: 0.5rem;">
         <div class="flex justify-between items-center" style="font-size: 0.7rem; min-height: 4.5rem; align-items: center;">
           <div class="flex items-center" style="gap: 0.7rem; flex: 1; align-items: center;">
-            <img src="/assets/logo-gl-branco.png" alt="Logo" style="width: 42px; height: 42px; flex-shrink: 0;" />
+            <%= image_tag "logo-gl-branco.png", alt: "Logo", style: "width: 42px; height: 42px; flex-shrink: 0;" %>
             <div style="display: flex; flex-direction: column; justify-content: center; align-items: flex-start;">
               <h1 class="font-bold text-white" style="font-size: 1.15rem; margin-bottom: 0.15rem; line-height: 1.25;"><%= @company&.fantasy_name || 'GL COMÉRCIO' %></h1>
               <p class="text-white" style="font-size: 0.68rem; margin-bottom: 0.08rem; line-height: 1.2;">CNPJ: <%= @company&.cnpj || '' %></p>
