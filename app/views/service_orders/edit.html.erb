@@ -1,8 +1,9 @@
 <div class="min-h-screen bg-gray-50 flex flex-col" x-data="serviceOrderForm(<%= @existing_parts %>, <%= @existing_payment_methods %>)" x-init="init()">
   <%= render 'shared/header' %>
   
-  <main class="flex-1 max-w-6xl mx-auto px-4 py-8 w-full">
-    <div class="bg-white rounded-lg shadow-md p-8">
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-3xl font-bold text-[#1A1A1A] mb-6">Ordens de Serviço</h1>
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
       <h2 class="text-2xl font-bold text-[#1A1A1A] mb-6">Editar Ordem de Serviço</h2>
       
       <%= form_with model: @service_order, local: true, class: "space-y-4", onsubmit: "prepareFormData(event)" do |f| %>
@@ -39,25 +40,40 @@
           <%= f.text_area :services, rows: 3, placeholder: "Descreva os serviços executados...", class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
         </div>
 
+        <!-- Datas -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <%= f.label :entry_date, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+            <%= f.label :entry_date, "Data de Entrada", class: "block text-sm font-medium text-gray-700 mb-2" do %>
               Data de Entrada <span class="text-red-500">*</span>
             <% end %>
-            <%= f.date_field :entry_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+            <div class="relative">
+              <%= f.date_field :entry_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+              <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
           </div>
           <div>
-            <%= f.label :delivery_date, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+            <%= f.label :delivery_date, "Data de Entrega", class: "block text-sm font-medium text-gray-700 mb-2" do %>
               Data de Entrega <span class="text-red-500">*</span>
             <% end %>
-            <%= f.date_field :delivery_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+            <div class="relative">
+              <%= f.date_field :delivery_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+              <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
           </div>
         </div>
 
         <!-- Peças Utilizadas -->
         <div>
-          <div class="flex justify-between items-center mb-3">
-            <h3 class="text-sm font-medium text-gray-700">Peças Utilizadas</h3>
+          <div class="flex justify-between items-center mb-2">
+            <label class="block text-sm font-medium text-gray-700">Peças Utilizadas</label>
             <div class="flex gap-2">
               <button type="button" @click="addPart()" class="text-[#FF6B35] hover:opacity-80 flex items-center space-x-1 text-sm font-medium">
                 <div class="icon-plus text-lg"></div>
@@ -70,7 +86,11 @@
             </div>
           </div>
           
-          <div x-show="parts.length > 0" class="border border-gray-200 rounded-lg overflow-hidden">
+          <div x-show="parts.length === 0" class="text-sm text-gray-500 py-4 border border-gray-200 rounded-lg mb-3">
+            Nenhuma peça adicionada. Use "Adicionar Manualmente" para criar um item ou "Buscar no Estoque" para selecionar itens cadastrados.
+          </div>
+          
+          <div x-show="parts.length > 0" class="border border-gray-200 rounded-lg overflow-hidden mb-3">
             <table class="w-full text-sm">
               <thead>
                 <tr class="bg-gray-50 border-b border-gray-200">
@@ -101,15 +121,12 @@
                 </template>
               </tbody>
             </table>
-            <div class="px-4 py-3 bg-gray-50 border-t border-gray-200">
-              <p class="text-lg font-bold text-[#1A1A1A]">
-                Valor Total: <span class="text-[#FF6B35]">R$ <span x-text="calculatedTotal.toFixed(2)">0.00</span></span>
-              </p>
-            </div>
           </div>
           
-          <div x-show="parts.length === 0" class="text-sm text-gray-500 py-4 text-center border border-gray-200 rounded-lg italic">
-            Nenhuma peça adicionada. Use "Adicionar Manualmente" para criar um item ou "Buscar no Estoque" para selecionar itens cadastrados.
+          <div class="mb-4">
+            <p class="text-lg font-bold text-[#1A1A1A]">
+              Valor Total: <span class="text-[#FF6B35]">R$ <span x-text="calculatedTotal.toFixed(2)">0.00</span></span>
+            </p>
           </div>
         </div>
 
@@ -117,82 +134,87 @@
         <div>
           <div class="flex justify-between items-center mb-2">
             <label class="block text-sm font-medium text-gray-700">Formas de Pagamento</label>
-            <button type="button" @click="addPaymentMethod()" class="px-3 py-1 bg-blue-50 text-blue-600 rounded text-sm hover:bg-blue-100 transition-colors">
-              Adicionar Forma de Pagamento
+            <button type="button" @click="addPaymentMethod()" class="text-[#FF6B35] hover:opacity-80 flex items-center space-x-1 text-sm font-medium">
+              <div class="icon-plus text-lg"></div>
+              <span>Adicionar</span>
             </button>
           </div>
           
           <div class="space-y-2" x-show="paymentMethods.length > 0">
             <template x-for="(pm, index) in paymentMethods" :key="index">
-              <div class="grid grid-cols-12 gap-2 p-3 border border-gray-200 rounded-lg">
-                <div class="col-span-12 md:col-span-4">
-                  <select x-model="pm.method" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer" style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;" required>
-                    <option value="">Selecione...</option>
-                    <option value="Dinheiro">Dinheiro</option>
-                    <option value="PIX">PIX</option>
-                    <option value="Cartão de Débito">Cartão de Débito</option>
-                    <option value="Cartão de Crédito">Cartão de Crédito</option>
-                    <option value="Boleto">Boleto</option>
-                    <option value="Aguardando Informação do Cliente">Aguardando Informação do Cliente</option>
-                  </select>
-                </div>
-                <div class="col-span-6 md:col-span-2" x-show="pm.method === 'Cartão de Crédito'">
-                  <input type="number" x-model.number="pm.installments" min="1" max="12" placeholder="Parcelas" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF6B35]" />
-                </div>
-                <div class="col-span-6 md:col-span-3" :class="{ 'md:col-span-4': pm.method !== 'Cartão de Crédito' }">
-                  <input type="number" x-model.number="pm.value" min="0" step="0.01" placeholder="R$ Valor" class="w-full px-3 py-2 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF6B35]" :disabled="pm.method === 'Aguardando Informação do Cliente'" :required="pm.method !== 'Aguardando Informação do Cliente'" />
-                </div>
-                <div class="col-span-12 md:col-span-1 flex items-center" :class="{ 'md:col-span-3': pm.method === 'Cartão de Crédito' }">
-                  <button type="button" @click="removePaymentMethod(index)" class="w-full px-3 py-2 bg-red-50 text-red-600 rounded text-sm hover:bg-red-100 transition-colors">
-                    <div class="icon-trash-2 text-sm"></div>
-                  </button>
-                </div>
+              <div class="flex items-center space-x-2 mb-2 flex-wrap">
+                <select x-model="pm.method" class="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer" style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;" required>
+                  <option value="">Selecione</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão de Crédito">Cartão de Crédito</option>
+                  <option value="Cartão de Débito">Cartão de Débito</option>
+                  <option value="PIX">PIX</option>
+                  <option value="Transferência Bancária">Transferência Bancária</option>
+                  <option value="Boleto">Boleto</option>
+                  <option value="Aguardando Informação do Cliente">Aguardando Informação do Cliente</option>
+                </select>
+                <input 
+                  type="number" 
+                  x-model.number="pm.value" 
+                  step="0.01" 
+                  placeholder="R$ Valor" 
+                  class="w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[#FF6B35]" 
+                  :disabled="pm.method === 'Aguardando Informação do Cliente'"
+                  :class="{ 'bg-gray-100 cursor-not-allowed': pm.method === 'Aguardando Informação do Cliente' }"
+                  :required="pm.method !== 'Aguardando Informação do Cliente' && pm.method !== ''"
+                />
+                <input 
+                  type="number" 
+                  x-model.number="pm.installments" 
+                  min="1" 
+                  max="12" 
+                  placeholder="Parcelas" 
+                  class="w-24 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[#FF6B35]"
+                  x-show="pm.method === 'Cartão de Crédito'"
+                  :required="pm.method === 'Cartão de Crédito'"
+                />
+                <button type="button" @click="removePaymentMethod(index)" class="text-red-500 hover:opacity-80 flex items-center">
+                  <div class="icon-trash-2 text-lg"></div>
+                </button>
               </div>
             </template>
           </div>
-          
-          <div x-show="paymentMethods.length === 0" class="text-sm text-gray-500 py-4 text-center border border-gray-200 rounded-lg">
-            Nenhuma forma de pagamento adicionada.
-          </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <%= f.label :execution_status, class: "block text-sm font-medium text-gray-700 mb-2" do %>
-              Status <span class="text-red-500">*</span>
-            <% end %>
-            <%= f.select :execution_status, options_for_select([
-              ['Aguardando aprovação', 'Aguardando aprovação'],
-              ['Aguardando Pagamento', 'Aguardando Pagamento'],
-              ['Não iniciado', 'Não iniciado'],
-              ['Em Andamento', 'Em Andamento'],
-              ['Finalizado', 'Finalizado']
-            ], @service_order.execution_status || 'Em Andamento'), {}, { 
-              class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer",
-              style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;",
-              required: true
-            } %>
-          </div>
-          <div>
-            <%= f.label :total_value, class: "block text-sm font-medium text-gray-700 mb-2" do %>
-              Valor Total <span class="text-red-500">*</span>
-            <% end %>
-            <%= f.number_field :total_value, step: 0.01, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", "x-model" => "calculatedTotal", "@input" => "updateTotal()", readonly: true, required: true %>
-          </div>
-        </div>
-
+        <!-- Observações Adicionais -->
         <div>
           <%= f.label :additional_observations, "Observações Adicionais", class: "block text-sm font-medium text-gray-700 mb-2" %>
           <%= f.text_area :additional_observations, rows: 3, placeholder: "Observações adicionais sobre a ordem de serviço...", class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
         </div>
+
+        <!-- Status de Execução -->
+        <div>
+          <%= f.label :execution_status, "Status de Execução", class: "block text-sm font-medium text-gray-700 mb-2" do %>
+            Status de Execução <span class="text-red-500">*</span>
+          <% end %>
+          <%= f.select :execution_status, options_for_select([
+            ['Aguardando aprovação', 'Aguardando aprovação'],
+            ['Aguardando Pagamento', 'Aguardando Pagamento'],
+            ['Não iniciado', 'Não iniciado'],
+            ['Em Andamento', 'Em Andamento'],
+            ['Finalizado', 'Finalizado']
+          ], @service_order.execution_status || 'Em Andamento'), {}, { 
+            class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer",
+            style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;",
+            required: true
+          } %>
+        </div>
+
+        <!-- Hidden field para total_value -->
+        <%= f.hidden_field :total_value, "x-bind:value" => "calculatedTotal" %>
 
         <!-- Hidden fields para parts e payment_methods -->
         <%= hidden_field_tag "service_order[parts]", "", "x-bind:value" => "JSON.stringify(parts)" %>
         <%= hidden_field_tag "service_order[payment_methods]", "", "x-bind:value" => "JSON.stringify(paymentMethods)" %>
 
         <div class="flex space-x-3 pt-4">
-          <%= f.submit "Atualizar", class: "bg-[#FF6B35] text-white px-6 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer" %>
-          <%= link_to "Cancelar", service_orders_path, class: "bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors" %>
+          <%= f.submit "Atualizar", class: "bg-[#FF6B35] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#e55a00] transition-colors duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 cursor-pointer" %>
+          <%= link_to "Cancelar", service_orders_path, class: "border-2 border-[#FF6B35] text-[#FF6B35] px-6 py-3 rounded-xl font-semibold hover:bg-[#FF6B35] hover:text-white transition-colors duration-300" %>
         </div>
       <% end %>
     </div>

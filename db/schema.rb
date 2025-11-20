@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2025_11_19_220416) do
+ActiveRecord::Schema[8.1].define(version: 2025_11_20_142043) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,12 +52,16 @@ ActiveRecord::Schema[8.1].define(version: 2025_11_19_220416) do
 
   create_table "clients", force: :cascade do |t|
     t.text "address"
+    t.string "city"
     t.string "cpf_cnpj"
     t.datetime "created_at", null: false
     t.string "email"
     t.string "name", null: false
+    t.string "neighborhood"
+    t.string "number"
     t.string "phone"
     t.boolean "soft_delete", default: false, null: false
+    t.string "street"
     t.datetime "updated_at", null: false
   end
 

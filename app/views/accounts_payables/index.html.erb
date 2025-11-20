@@ -1,0 +1,270 @@
+<div class="min-h-screen bg-gray-50 flex flex-col" x-data="{ 
+  showForm: <%= params[:new].present? || @accounts_payable.present? ? 'true' : 'false' %>,
+  editingId: <%= @accounts_payable&.id || 'null' %>,
+  isPaid: <%= @accounts_payable&.is_paid || 'false' %>
+}">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-[#1A1A1A]">Financeiro</h1>
+      <div class="flex items-center gap-3">
+        <!-- Ícone de pesquisa/filtro -->
+        <div class="relative" x-data="{ showFilter: false }">
+          <button
+            @click="showFilter = !showFilter"
+            class="bg-white border-2 border-[#FF6B35] text-[#FF6B35] px-3 py-2 rounded-lg hover:bg-[#FF6B35] hover:text-white transition-colors flex items-center gap-2"
+            title="Filtrar"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <div 
+            x-show="showFilter"
+            x-cloak
+            @click.away="showFilter = false"
+            class="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border p-4 z-10 min-w-[300px]"
+          >
+            <%= form_with url: accounts_payables_path, method: :get, local: true, class: "space-y-3" do |f| %>
+              <div>
+                <%= f.label :startDate, "Data Início", class: "block text-sm font-medium mb-1" %>
+                <%= f.date_field :startDate, value: params[:startDate], class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+              </div>
+              <div>
+                <%= f.label :endDate, "Data Fim", class: "block text-sm font-medium mb-1" %>
+                <%= f.date_field :endDate, value: params[:endDate], class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+              </div>
+              <div class="flex gap-2">
+                <%= link_to "Limpar", accounts_payables_path, class: "btn-outline text-sm flex-1 text-center bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200" %>
+                <%= f.submit "Aplicar", class: "bg-[#FF6B35] text-white px-3 py-2 rounded-lg hover:opacity-90 text-sm flex-1 cursor-pointer" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Abas de navegação -->
+    <div class="border-b mb-6">
+      <nav class="flex space-x-4">
+        <%= link_to accounts_payables_path, 
+            class: "py-3 px-4 font-medium border-b-2 transition-colors #{current_page?(accounts_payables_path) ? 'border-[#FF6B35] text-[#FF6B35]' : 'border-transparent text-gray-500 hover:text-gray-700'}" do %>
+          Contas a Pagar
+        <% end %>
+        <%= link_to accounts_receivables_path, 
+            class: "py-3 px-4 font-medium border-b-2 transition-colors #{current_page?(accounts_receivables_path) ? 'border-[#FF6B35] text-[#FF6B35]' : 'border-transparent text-gray-500 hover:text-gray-700'}" do %>
+          Contas a Receber
+        <% end %>
+        <%= link_to financial_transactions_path, 
+            class: "py-3 px-4 font-medium border-b-2 transition-colors #{current_page?(financial_transactions_path) ? 'border-[#FF6B35] text-[#FF6B35]' : 'border-transparent text-gray-500 hover:text-gray-700'}" do %>
+          Lançamentos
+        <% end %>
+      </nav>
+    </div>
+
+    <% 
+      total_pagar = @accounts_payables.select { |a| !a.is_paid }.sum { |a| a.value.to_f }
+      total_pagas = @accounts_payables.select { |a| a.is_paid }.sum { |a| a.value.to_f }
+    %>
+
+    <!-- Título da aba atual e botão -->
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-[#1A1A1A]">Contas a Pagar</h2>
+      <div x-show="!showForm">
+        <%= link_to accounts_payables_path(new: true), class: "bg-[#FF6B35] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+          <div class="icon-plus text-lg"></div>
+          <span>Nova Conta a Pagar</span>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Cards de resumo -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">A Pagar</p>
+            <p class="text-2xl font-bold text-[#FF6B35]">R$ <%= number_with_precision(total_pagar, precision: 2) %></p>
+          </div>
+          <div class="w-12 h-12 rounded-lg bg-orange-100 flex items-center justify-center">
+            <div class="icon-trending-down text-xl text-[#FF6B35]"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Pagas</p>
+            <p class="text-2xl font-bold text-green-600">R$ <%= number_with_precision(total_pagas, precision: 2) %></p>
+          </div>
+          <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+            <div class="icon-check text-xl text-green-600"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Formulário inline -->
+    <div x-show="showForm" x-cloak class="mb-6">
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-xl font-bold mb-4" x-text="editingId ? 'Editar Conta a Pagar' : 'Nova Conta a Pagar'"></h3>
+        <% @accounts_payable ||= AccountsPayable.new %>
+        <%= form_with model: @accounts_payable, url: (@accounts_payable.persisted? ? accounts_payable_path(@accounts_payable) : accounts_payables_path), 
+            local: true, class: "space-y-4" do |f| %>
+          <% if @accounts_payable.errors.any? %>
+            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+              <ul>
+                <% @accounts_payable.errors.full_messages.each do |message| %>
+                  <li><%= message %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
+
+          <div>
+            <%= f.label :description, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+              Descrição <span class="text-red-500">*</span>
+            <% end %>
+            <%= f.text_field :description, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <%= f.label :value, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+                Valor (R$) <span class="text-red-500">*</span>
+              <% end %>
+              <%= f.number_field :value, step: 0.01, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+            </div>
+            <div>
+              <%= f.label :due_date, "Data de Vencimento", class: "block text-sm font-medium text-gray-700 mb-2" do %>
+                Data de Vencimento <span class="text-red-500">*</span>
+              <% end %>
+              <%= f.date_field :due_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+            </div>
+          </div>
+
+          <div>
+            <%= f.label :category, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+              Categoria <span class="text-red-500">*</span>
+            <% end %>
+            <%= f.select :category, options_for_select([
+              ['Comissão sobre Venda', 'Comissão sobre Venda'],
+              ['Compra de Mercadoria', 'Compra de Mercadoria'],
+              ['Fretes', 'Fretes'],
+              ['Impostos e Taxas', 'Impostos e Taxas'],
+              ['Manutenção', 'Manutenção'],
+              ['Marketing', 'Marketing'],
+              ['Operacionais', 'Operacionais'],
+              ['Outras', 'Outras'],
+              ['Pró-labore', 'Pró-labore'],
+              ['Serviços de Terceiros', 'Serviços de Terceiros']
+            ].sort, @accounts_payable.category), { prompt: "Selecione uma categoria" }, { 
+                class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer", 
+                style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;",
+                required: true
+              } %>
+          </div>
+
+          <div>
+            <%= f.label :observations, "Observações", class: "block text-sm font-medium text-gray-700 mb-2" %>
+            <%= f.text_area :observations, rows: 3, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+          </div>
+
+          <div class="flex items-center">
+            <%= f.check_box :is_paid, class: "mr-2", "x-model" => "isPaid" %>
+            <%= f.label :is_paid, "Conta já foi paga", class: "text-sm font-medium" %>
+          </div>
+
+          <div x-show="isPaid" x-cloak class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <%= f.label :payment_method, "Forma de Pagamento", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                <%= f.select :payment_method, options_for_select([
+                  ['Dinheiro', 'Dinheiro'],
+                  ['PIX', 'PIX'],
+                  ['Cartão de Débito', 'Cartão de Débito'],
+                  ['Cartão de Crédito', 'Cartão de Crédito'],
+                  ['Boleto Bancário', 'Boleto Bancário'],
+                  ['Transferência Bancária', 'Transferência Bancária']
+                ], @accounts_payable.payment_method), { include_blank: "Selecione" }, { 
+                    class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer", 
+                    style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;"
+                  } %>
+              </div>
+              <div>
+                <%= f.label :bank, "Banco", class: "block text-sm font-medium text-gray-700 mb-2" %>
+                <%= f.text_field :bank, placeholder: "Ex: Banco do Brasil, Itaú, etc.", class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+              </div>
+            </div>
+            <div>
+              <%= f.label :payment_date, "Data de Pagamento", class: "block text-sm font-medium text-gray-700 mb-2" %>
+              <%= f.date_field :payment_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+            </div>
+          </div>
+
+          <div class="flex space-x-3 pt-4">
+            <%= f.submit "Salvar", class: "bg-[#FF6B35] text-white px-6 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer" %>
+            <%= link_to "Cancelar", accounts_payables_path, class: "bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors" %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Lista de Contas a Pagar -->
+    <div class="bg-white rounded-lg shadow-md overflow-hidden" x-show="!showForm">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-xl font-bold text-[#1A1A1A]">Lista de Contas a Pagar</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b-2">
+            <tr>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Vencimento</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Descrição</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Categoria</th>
+              <th class="px-3 py-3 text-right font-semibold text-gray-700">Valor</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Status</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @accounts_payables.each do |account| %>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="px-3 py-3"><%= account.due_date&.strftime('%d/%m/%Y') %></td>
+                <td class="px-3 py-3">
+                  <div class="font-medium"><%= account.description || 'N/A' %></div>
+                  <% if account.observations.present? %>
+                    <div class="text-xs text-gray-500 mt-1"><%= account.observations %></div>
+                  <% end %>
+                </td>
+                <td class="px-3 py-3"><%= account.category || 'N/A' %></td>
+                <td class="px-3 py-3 text-right font-medium">R$ <%= number_with_precision(account.value || 0, precision: 2) %></td>
+                <td class="px-3 py-3">
+                  <span class="px-2 py-1 rounded text-xs font-medium <%= account.is_paid ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800' %>">
+                    <%= account.is_paid ? 'Paga' : 'A Pagar' %>
+                  </span>
+                </td>
+                <td class="px-3 py-3">
+                  <%= link_to "Editar", edit_accounts_payable_path(account), class: "text-blue-600 hover:text-blue-900 mr-3 text-sm" %>
+                  <%= link_to "Excluir", accounts_payable_path(account),
+                              data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir esta conta a pagar?' },
+                              class: "text-red-600 hover:text-red-900 text-sm" %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if @accounts_payables.empty? && !params[:new] %>
+      <div class="text-center py-12 bg-white rounded-lg shadow mt-6">
+        <div class="icon-wallet text-6xl text-gray-300 mb-4"></div>
+        <p class="text-gray-600">Nenhuma conta a pagar encontrada</p>
+      </div>
+    <% end %>
+  </main>
+  
+  <%= render 'shared/footer' %>
+</div>

@@ -1,8 +1,9 @@
 <div class="min-h-screen bg-gray-50 flex flex-col">
   <%= render 'shared/header' %>
   
-  <main class="flex-1 max-w-4xl mx-auto px-4 py-8 w-full">
-    <div class="bg-white rounded-lg shadow-md p-8">
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-3xl font-bold text-[#1A1A1A] mb-6">Usuários</h1>
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
       <h2 class="text-2xl font-bold text-[#1A1A1A] mb-6">Novo Usuário</h2>
       
       <%= form_with model: @user, local: true, class: "space-y-4" do |f| %>
@@ -85,8 +86,8 @@
         </div>
 
         <div class="flex space-x-3 pt-4">
-          <%= f.submit "Cadastrar", class: "bg-[#FF6B35] text-white px-6 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer" %>
-          <%= link_to "Cancelar", users_path, class: "bg-gray-200 text-gray-700 px-6 py-2 rounded-lg hover:bg-gray-300 transition-colors" %>
+          <%= f.submit "Cadastrar", class: "bg-[#FF6B35] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#e55a00] transition-colors duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 cursor-pointer" %>
+          <%= link_to "Cancelar", users_path, class: "border-2 border-[#FF6B35] text-[#FF6B35] px-6 py-3 rounded-xl font-semibold hover:bg-[#FF6B35] hover:text-white transition-colors duration-300" %>
         </div>
       <% end %>
     </div>

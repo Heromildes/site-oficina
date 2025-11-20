@@ -18,6 +18,17 @@ class ServiceOrdersController < ApplicationController
     else
       @payment_methods = @service_order.payment_methods || []
     end
+
+    respond_to do |format|
+      format.html
+      format.json do
+        render json: {
+          id: @service_order.id,
+          client_name: @service_order.client&.name,
+          total_value: @service_order.total_value
+        }
+      end
+    end
   end
 
   def new

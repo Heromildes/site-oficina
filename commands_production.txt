@@ -1,0 +1,38 @@
+# COMANDOS PARA EXECUTAR EM PRODUÇÃO
+# Execute cada comando separadamente no terminal de produção
+
+# ============================================
+# 1. CRIAR USUÁRIO ADMIN
+# ============================================
+rails runner "User.create!(
+  username: 'glcomercioadmin',
+  email: 'glcomercio.contato@gmail.com',
+  password: 'GL@2025comercio',
+  password_confirmation: 'GL@2025comercio',
+  name: 'Administrador GL COMÉRCIO',
+  role: 'Administrador',
+  is_admin: true,
+  permissions: ['clients', 'vehicles', 'orders', 'inventory', 'financial', 'users'],
+  soft_delete: false
+)"
+
+# ============================================
+# 2. CRIAR REGISTRO COMPANY
+# ============================================
+rails runner "Company.create!(
+  fantasy_name: 'GL COMÉRCIO',
+  cnpj: nil,
+  address: 'Rua 21 de Abril, n° 258, Estação Portão - Portão/RS',
+  phone: '(51) 9 9517-3221'
+)"
+
+# ============================================
+# ALTERNATIVA: Se a Company já existir, atualizar
+# ============================================
+rails runner "company = Company.first_or_initialize; company.update!(
+  fantasy_name: 'GL COMÉRCIO',
+  cnpj: company.cnpj || nil,
+  address: company.address || 'Rua 21 de Abril, n° 258, Estação Portão - Portão/RS',
+  phone: company.phone || '(51) 9 9517-3221'
+)"
+
