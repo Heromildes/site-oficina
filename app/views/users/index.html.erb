@@ -37,7 +37,7 @@
             <% if user.permissions.present? && user.permissions.is_a?(Array) %>
               <p class="text-gray-600">
                 <span class="font-medium">Permissões:</span> 
-                <span class="text-xs"><%= user.permissions.join(', ') %></span>
+                <span class="text-xs"><%= translate_permissions(user.permissions).join(', ') %></span>
               </p>
             <% end %>
           </div>

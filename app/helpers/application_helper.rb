@@ -30,4 +30,21 @@ module ApplicationHelper
       '#6b7280'
     end
   end
+
+  def translate_permission(permission)
+    case permission.to_s
+    when 'clients' then 'Clientes'
+    when 'vehicles' then 'Veículos'
+    when 'orders' then 'Ordens de Serviço'
+    when 'inventory' then 'Estoque'
+    when 'financial' then 'Financeiro'
+    when 'users' then 'Usuários'
+    else permission.to_s
+    end
+  end
+
+  def translate_permissions(permissions)
+    return [] unless permissions.is_a?(Array)
+    permissions.map { |p| translate_permission(p) }
+  end
 end
