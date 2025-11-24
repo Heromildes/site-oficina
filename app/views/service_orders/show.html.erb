@@ -47,7 +47,7 @@
             <p style="font-size: 0.65rem; line-height: 1.2; margin-bottom: 0.1rem;"><span class="font-medium">Nome:</span> <%= @service_order.client&.name || @service_order.client_name || 'N/A' %></p>
             <p style="font-size: 0.65rem; line-height: 1.2; margin-bottom: 0.1rem;"><span class="font-medium">CPF/CNPJ:</span> <%= @service_order.client&.cpf_cnpj || @service_order.client_cpf_cnpj || 'N/A' %></p>
             <p style="font-size: 0.65rem; line-height: 1.2; margin-bottom: 0.1rem;"><span class="font-medium">Telefone:</span> <%= @service_order.client&.phone || @service_order.client_phone || 'N/A' %></p>
-            <p style="font-size: 0.65rem; line-height: 1.2;"><span class="font-medium">Endereço:</span> <%= @service_order.client&.address || @service_order.client_address || 'N/A' %></p>
+            <p style="font-size: 0.65rem; line-height: 1.2;"><span class="font-medium">Endereço:</span> <%= @service_order.client&.full_address || @service_order.client_address || 'N/A' %></p>
           </div>
           <div>
             <h3 class="font-bold text-[#1A1A1A]" style="font-size: 0.75rem; margin-bottom: 0.2rem;">Dados do Veículo</h3>

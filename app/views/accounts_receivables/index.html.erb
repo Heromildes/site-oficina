@@ -118,7 +118,7 @@
         <% @accounts_receivable ||= AccountsReceivable.new %>
         <% @service_orders ||= ServiceOrder.where(soft_delete: false, execution_status: 'Finalizado').order(id: :desc) %>
         <%= form_with model: @accounts_receivable, url: (@accounts_receivable.persisted? ? accounts_receivable_path(@accounts_receivable) : accounts_receivables_path), 
-            local: true, class: "space-y-4" do |f| %>
+            local: true, data: { turbo: false }, html: { id: "accounts_receivable_form", onsubmit: "console.log('Form submitting'); return true;" }, class: "space-y-4" do |f| %>
           <% if @accounts_receivable.errors.any? %>
             <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
               <ul>
@@ -136,9 +136,8 @@
             <%= f.collection_select :service_order_id, @service_orders, :id, 
                 lambda { |so| "OS ##{so.id} - #{so.client&.name || 'Cliente'} - R$ #{number_with_precision(so.total_value || 0, precision: 2)}" }, 
                 { prompt: "Selecione uma OS finalizada" }, 
-                { class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer", 
+                { class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer service-order-select", 
                   style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;",
-                  required: true,
                   "@change" => "selectedOrderId = $event.target.value; if (selectedOrderId) { fetchOrderData(selectedOrderId); }"
                 } %>
             <% if @service_orders.empty? %>
@@ -292,4 +291,25 @@
       })
       .catch(error => console.error('Erro ao buscar OS:', error));
   }
+
+  // Garantir que o formulário seja submetido corretamente
+  document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('accounts_receivable_form');
+    if (form) {
+      // Remover required de campos ocultos antes do submit
+      form.addEventListener('submit', function(e) {
+        console.log('Form submit event triggered');
+        // Remover required do select de service_order se estiver oculto
+        const serviceOrderSelect = form.querySelector('.service-order-select');
+        if (serviceOrderSelect) {
+          const parent = serviceOrderSelect.closest('[x-show]');
+          if (parent && window.getComputedStyle(parent).display === 'none') {
+            serviceOrderSelect.removeAttribute('required');
+          }
+        }
+        // Não prevenir o comportamento padrão - deixar o formulário ser submetido normalmente
+        return true;
+      });
+    }
+  });
 </script>

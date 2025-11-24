@@ -44,6 +44,6 @@ class ClientsController < ApplicationController
   end
 
   def client_params
-    params.require(:client).permit(:name, :cpf_cnpj, :phone, :email, :address, :street, :number, :neighborhood, :city)
+    params.require(:client).permit(:name, :cpf_cnpj, :phone, :email, :street, :number, :neighborhood, :city)
   end
 end

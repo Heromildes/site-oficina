@@ -3,11 +3,81 @@ class FinancialTransactionsController < ApplicationController
   before_action -> { require_permission('financial') }, only: [:index, :show, :new, :create, :edit, :update, :destroy, :pdf]
 
   def index
-    @financial_transactions = FinancialTransaction.where(soft_delete: false).order(date: :desc)
+    # Consolidar dados de FinancialTransaction, AccountsPayable e AccountsReceivable
+    consolidated = []
+    
+    # Adicionar FinancialTransactions
+    financial_transactions = FinancialTransaction.where(soft_delete: false)
     if params[:startDate].present? || params[:endDate].present?
-      @financial_transactions = @financial_transactions.where('date >= ?', params[:startDate]) if params[:startDate].present?
-      @financial_transactions = @financial_transactions.where('date <= ?', params[:endDate]) if params[:endDate].present?
+      financial_transactions = financial_transactions.where('date >= ?', params[:startDate]) if params[:startDate].present?
+      financial_transactions = financial_transactions.where('date <= ?', params[:endDate]) if params[:endDate].present?
     end
+    financial_transactions.order(date: :desc).each do |ft|
+      consolidated << {
+        id: "transaction-#{ft.id}",
+        type: ft.type,
+        description: ft.description,
+        category: ft.category,
+        value: ft.value,
+        date: ft.date || ft.created_at,
+        payment_method: ft.payment_method,
+        observations: ft.observations,
+        user_name: ft.user_name,
+        source: 'Lançamento Manual',
+        transaction: ft
+      }
+    end
+    
+    # Adicionar AccountsPayable
+    accounts_payables = AccountsPayable.where(soft_delete: false)
+    if params[:startDate].present? || params[:endDate].present?
+      accounts_payables = accounts_payables.where('payment_date >= ? OR due_date >= ?', params[:startDate], params[:startDate]) if params[:startDate].present?
+      accounts_payables = accounts_payables.where('payment_date <= ? OR due_date <= ?', params[:endDate], params[:endDate]) if params[:endDate].present?
+    end
+    accounts_payables.order(created_at: :desc).each do |ap|
+      date = ap.payment_date || ap.due_date || ap.created_at
+      consolidated << {
+        id: "payable-#{ap.id}",
+        type: 'despesa',
+        description: ap.description,
+        category: ap.category,
+        value: ap.value,
+        date: date,
+        payment_method: ap.payment_method,
+        observations: ap.observations,
+        user_name: ap.user_name,
+        source: 'Conta a Pagar',
+        status: ap.is_paid ? 'Paga' : 'Pendente',
+        payable: ap
+      }
+    end
+    
+    # Adicionar AccountsReceivable
+    accounts_receivables = AccountsReceivable.where(soft_delete: false)
+    if params[:startDate].present? || params[:endDate].present?
+      accounts_receivables = accounts_receivables.where('receipt_date >= ? OR created_at >= ?', params[:startDate], params[:startDate]) if params[:startDate].present?
+      accounts_receivables = accounts_receivables.where('receipt_date <= ? OR created_at <= ?', params[:endDate], params[:endDate]) if params[:endDate].present?
+    end
+    accounts_receivables.order(created_at: :desc).each do |ar|
+      date = ar.receipt_date || ar.created_at
+      consolidated << {
+        id: "receivable-#{ar.id}",
+        type: 'receita',
+        description: ar.description,
+        category: ar.category,
+        value: ar.value,
+        date: date,
+        payment_method: ar.payment_method,
+        observations: ar.observations,
+        user_name: ar.user_name,
+        source: ar.service_order_id ? 'OS Finalizada' : 'Receita Manual',
+        status: ar.is_received ? 'Recebida' : 'Pendente',
+        receivable: ar
+      }
+    end
+    
+    # Ordenar por data (mais recente primeiro)
+    @financial_transactions = consolidated.sort_by { |item| item[:date] }.reverse
   end
 
   def show

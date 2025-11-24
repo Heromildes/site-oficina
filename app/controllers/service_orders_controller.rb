@@ -58,7 +58,7 @@ class ServiceOrdersController < ApplicationController
           @service_order.client_name = vehicle.client.name
           @service_order.client_cpf_cnpj = vehicle.client.cpf_cnpj
           @service_order.client_phone = vehicle.client.phone
-          @service_order.client_address = vehicle.client.address
+          @service_order.client_address = vehicle.client.full_address
         end
       end
     end
@@ -136,7 +136,7 @@ class ServiceOrdersController < ApplicationController
           update_params[:client_name] = vehicle.client.name
           update_params[:client_cpf_cnpj] = vehicle.client.cpf_cnpj
           update_params[:client_phone] = vehicle.client.phone
-          update_params[:client_address] = vehicle.client.address
+          update_params[:client_address] = vehicle.client.full_address
         end
       end
     end

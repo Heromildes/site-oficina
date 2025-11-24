@@ -46,7 +46,7 @@
               <span class="font-medium">Telefone:</span> <%= client.phone || 'Não informado' %>
             </p>
             <p class="text-gray-600">
-              <span class="font-medium">Endereço:</span> <%= client.address || 'Não informado' %>
+              <span class="font-medium">Endereço:</span> <%= truncate(client.full_address, length: 35) || 'Não informado' %>
             </p>
           </div>
           <div class="flex space-x-2 mt-4 pt-4 border-t border-gray-200">
