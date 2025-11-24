@@ -102,7 +102,7 @@ class ServiceOrdersController < ApplicationController
         unit_price: part.unit_price.to_f,
         inventory_id: part.inventory_id
       }
-    end.to_json.html_safe
+    end
     # Parse payment_methods se for JSON string
     payment_methods = @service_order.payment_methods
     if payment_methods.is_a?(String)
@@ -112,7 +112,7 @@ class ServiceOrdersController < ApplicationController
         payment_methods = []
       end
     end
-    @existing_payment_methods = (payment_methods || []).to_json.html_safe
+    @existing_payment_methods = payment_methods || []
   end
 
   def update
@@ -162,6 +162,23 @@ class ServiceOrdersController < ApplicationController
     else
       @clients = Client.where(soft_delete: false).order(:name)
       @vehicles = Vehicle.where(soft_delete: false).includes(:client).order(:plate)
+      @existing_parts = @service_order.service_order_parts.map do |part|
+        {
+          description: part.description,
+          quantity: part.quantity,
+          unit_price: part.unit_price.to_f,
+          inventory_id: part.inventory_id
+        }
+      end
+      payment_methods = @service_order.payment_methods
+      if payment_methods.is_a?(String)
+        begin
+          payment_methods = JSON.parse(payment_methods)
+        rescue JSON::ParserError
+          payment_methods = []
+        end
+      end
+      @existing_payment_methods = payment_methods || []
       render :edit, status: :unprocessable_entity
     end
   end

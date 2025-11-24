@@ -31,6 +31,18 @@
           --secondary-color: #1A1A1A;
         }
       }
+      
+      /* Esconder ícone nativo do date picker */
+      .date-field-custom::-webkit-calendar-picker-indicator {
+        display: none;
+        -webkit-appearance: none;
+      }
+      
+      .date-field-custom::-webkit-inner-spin-button,
+      .date-field-custom::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
     </style>
 
     <%= javascript_importmap_tags %>

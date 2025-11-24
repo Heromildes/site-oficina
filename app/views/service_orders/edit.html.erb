@@ -1,4 +1,4 @@
-<div class="min-h-screen bg-gray-50 flex flex-col" x-data="serviceOrderForm(<%= @existing_parts %>, <%= @existing_payment_methods %>)" x-init="init()">
+<div class="min-h-screen bg-gray-50 flex flex-col" x-data="serviceOrderForm()" x-init="init()">
   <%= render 'shared/header' %>
   
   <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
@@ -47,7 +47,7 @@
               Data de Entrada <span class="text-red-500">*</span>
             <% end %>
             <div class="relative">
-              <%= f.date_field :entry_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+              <%= f.date_field :entry_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] date-field-custom", required: true, style: "padding-right: 2.5rem;" %>
               <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -60,7 +60,7 @@
               Data de Entrega <span class="text-red-500">*</span>
             <% end %>
             <div class="relative">
-              <%= f.date_field :delivery_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+              <%= f.date_field :delivery_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] date-field-custom", required: true, style: "padding-right: 2.5rem;" %>
               <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
                 <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -269,7 +269,7 @@
 </div>
 
 <script>
-function serviceOrderForm(initialParts = '[]', initialPaymentMethods = '[]') {
+function serviceOrderForm() {
   return {
     parts: [],
     paymentMethods: [],
@@ -284,26 +284,42 @@ function serviceOrderForm(initialParts = '[]', initialPaymentMethods = '[]') {
     init() {
       // Carregar parts existentes
       try {
-        const partsData = typeof initialParts === 'string' ? JSON.parse(initialParts) : initialParts;
-        this.parts = Array.isArray(partsData) ? partsData.map(p => ({
-          description: p.description || '',
-          quantity: parseInt(p.quantity || 1),
-          unit_price: parseFloat(p.unit_price || 0),
-          inventory_id: p.inventory_id || null
-        })) : [];
+        const existingParts = <%= @existing_parts.to_json.html_safe %>;
+        console.log('Existing parts from server:', existingParts);
+        
+        if (Array.isArray(existingParts) && existingParts.length > 0) {
+          this.parts = existingParts.map(p => ({
+            description: p.description || '',
+            quantity: parseInt(p.quantity || 1),
+            unit_price: parseFloat(p.unit_price || 0),
+            inventory_id: p.inventory_id || null
+          }));
+          console.log('Loaded parts:', this.parts);
+        } else {
+          this.parts = [];
+        }
       } catch (e) {
+        console.error('Error loading parts:', e);
         this.parts = [];
       }
 
       // Carregar payment methods existentes
       try {
-        const pmData = typeof initialPaymentMethods === 'string' ? JSON.parse(initialPaymentMethods) : initialPaymentMethods;
-        this.paymentMethods = Array.isArray(pmData) ? pmData.map(pm => ({
-          method: pm.method || '',
-          value: parseFloat(pm.value || 0),
-          installments: parseInt(pm.installments || 1)
-        })) : [];
+        const existingPaymentMethods = <%= @existing_payment_methods.to_json.html_safe %>;
+        console.log('Existing payment methods from server:', existingPaymentMethods);
+        
+        if (Array.isArray(existingPaymentMethods) && existingPaymentMethods.length > 0) {
+          this.paymentMethods = existingPaymentMethods.map(pm => ({
+            method: pm.method || '',
+            value: parseFloat(pm.value || 0),
+            installments: parseInt(pm.installments || 1)
+          }));
+          console.log('Loaded payment methods:', this.paymentMethods);
+        } else {
+          this.paymentMethods = [];
+        }
       } catch (e) {
+        console.error('Error loading payment methods:', e);
         this.paymentMethods = [];
       }
 
@@ -320,6 +336,7 @@ function serviceOrderForm(initialParts = '[]', initialPaymentMethods = '[]') {
 
     addPart() {
       this.parts.push({ description: '', quantity: 1, unit_price: 0, inventory_id: null });
+      this.updateTotal();
     },
 
     removePart(index) {
