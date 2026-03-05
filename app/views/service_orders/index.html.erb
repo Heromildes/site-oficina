@@ -1,0 +1,92 @@
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-[#1A1A1A]">Ordens de Serviço</h1>
+      <%= link_to new_service_order_path, class: "bg-[#FF6B35] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+        <div class="icon-plus text-lg"></div>
+        <span>Nova O.S.</span>
+      <% end %>
+    </div>
+
+    <div class="mb-6">
+      <input type="text" id="search-input" placeholder="Pesquisar por cliente, veículo ou ID..." 
+             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]"
+             x-data="{ searchTerm: '' }"
+             x-on:input="searchTerm = $event.target.value.toLowerCase(); 
+                          document.querySelectorAll('.order-card').forEach(card => {
+                            const client = card.dataset.client?.toLowerCase() || '';
+                            const vehicle = card.dataset.vehicle?.toLowerCase() || '';
+                            const id = card.dataset.id?.toLowerCase() || '';
+                            card.style.display = (client.includes(searchTerm) || vehicle.includes(searchTerm) || id.includes(searchTerm)) ? '' : 'none';
+                          })">
+    </div>
+
+    <div class="space-y-4">
+      <% @service_orders.each do |order| %>
+        <div class="order-card bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow"
+             data-client="<%= (order.client&.name || order.client_name)&.downcase %>"
+             data-vehicle="<%= (order.vehicle_info || order.vehicle_plate)&.downcase %>"
+             data-id="<%= order.id.to_s %>">
+          <div class="flex justify-between items-start mb-4">
+            <div>
+              <h3 class="text-lg font-bold text-[#1A1A1A]">O.S. #<%= String(order.id).rjust(6, '0') %></h3>
+              <p class="text-sm text-gray-600"><%= order.vehicle_info || 'N/A' %></p>
+              <p class="text-sm text-gray-600">Cliente: <%= order.client&.name || order.client_name || 'N/A' %></p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-sm font-medium <%= get_status_color_class(order.execution_status) %>">
+              <%= order.execution_status || 'Em Andamento' %>
+            </span>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm mb-4">
+            <div>
+              <p class="text-gray-600">Data de Entrada</p>
+              <p class="font-medium"><%= order.entry_date ? order.entry_date.strftime('%d/%m/%Y') : 'N/A' %></p>
+            </div>
+            <div>
+              <p class="text-gray-600">Data de Entrega</p>
+              <p class="font-medium"><%= order.delivery_date ? order.delivery_date.strftime('%d/%m/%Y') : 'N/A' %></p>
+            </div>
+            <div>
+              <p class="text-gray-600">Pagamento</p>
+              <p class="font-medium"><%= order.payment_method || 'N/A' %></p>
+            </div>
+            <div>
+              <p class="text-gray-600">Valor</p>
+              <p class="font-medium text-[#FF6B35]">R$ <%= number_with_precision(order.total_value || 0, precision: 2) %></p>
+            </div>
+          </div>
+          <div class="flex space-x-2 pt-4 border-t border-gray-200">
+            <%= link_to service_order_path(order), class: "px-4 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium" do %>
+              Visualizar/Imprimir
+            <% end %>
+            <%= link_to edit_service_order_path(order), class: "px-4 py-2 bg-gray-50 text-gray-600 rounded-lg hover:bg-gray-100 transition-colors text-sm font-medium" do %>
+              Editar
+            <% end %>
+            <% if admin? %>
+              <%= link_to service_order_path(order),
+                          data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir esta ordem de serviço?' },
+                          class: "px-4 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm font-medium" do %>
+                Excluir
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @service_orders.empty? %>
+      <div class="text-center py-12">
+        <div class="icon-clipboard-list text-6xl text-gray-300 mb-4"></div>
+        <p class="text-gray-600">Nenhuma ordem de serviço cadastrada</p>
+      </div>
+    <% end %>
+  </main>
+  
+  <%= render 'shared/footer' %>
+</div>
+
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+

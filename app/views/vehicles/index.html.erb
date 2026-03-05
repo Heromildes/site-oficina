@@ -1,0 +1,85 @@
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-[#1A1A1A]">Veículos</h1>
+      <%= link_to new_vehicle_path, class: "bg-[#FF6B35] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+        <div class="icon-plus text-lg"></div>
+        <span>Novo Veículo</span>
+      <% end %>
+    </div>
+
+    <div class="mb-6">
+      <input type="text" id="search-input" placeholder="Pesquisar por marca, modelo, placa ou cliente..." 
+             class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]"
+             x-data="{ searchTerm: '' }"
+             x-on:input="searchTerm = $event.target.value.toLowerCase(); 
+                          document.querySelectorAll('.vehicle-row').forEach(row => {
+                            const brand = row.dataset.brand?.toLowerCase() || '';
+                            const model = row.dataset.model?.toLowerCase() || '';
+                            const plate = row.dataset.plate?.toLowerCase() || '';
+                            const client = row.dataset.client?.toLowerCase() || '';
+                            row.style.display = (brand.includes(searchTerm) || model.includes(searchTerm) || plate.includes(searchTerm) || client.includes(searchTerm)) ? '' : 'none';
+                          })">
+    </div>
+
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b-2">
+            <tr>
+              <th class="px-4 py-3 text-left font-semibold text-gray-700">Marca / Modelo</th>
+              <th class="px-4 py-3 text-left font-semibold text-gray-700">Placa</th>
+              <th class="px-4 py-3 text-left font-semibold text-gray-700">Ano</th>
+              <th class="px-4 py-3 text-left font-semibold text-gray-700">Cor</th>
+              <th class="px-4 py-3 text-left font-semibold text-gray-700">Cliente</th>
+              <th class="px-4 py-3 text-left font-semibold text-gray-700">Quilometragem</th>
+              <th class="px-4 py-3 text-right font-semibold text-gray-700">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @vehicles.each do |vehicle| %>
+              <tr class="vehicle-row border-b hover:bg-gray-50"
+                  data-brand="<%= vehicle.brand&.downcase %>"
+                  data-model="<%= vehicle.model&.downcase %>"
+                  data-plate="<%= vehicle.plate&.downcase %>"
+                  data-client="<%= vehicle.client&.name&.downcase %>">
+                <td class="px-4 py-3">
+                  <div class="font-medium text-[#1A1A1A]"><%= vehicle.brand || 'Sem marca' %></div>
+                  <div class="text-xs text-gray-500"><%= vehicle.model || 'Sem modelo' %></div>
+                </td>
+                <td class="px-4 py-3 text-gray-600"><%= vehicle.plate || 'Não informado' %></td>
+                <td class="px-4 py-3 text-gray-600"><%= vehicle.year || 'Não informado' %></td>
+                <td class="px-4 py-3 text-gray-600"><%= vehicle.color || 'Não informado' %></td>
+                <td class="px-4 py-3 text-gray-600"><%= vehicle.client&.name || 'Não informado' %></td>
+                <td class="px-4 py-3 text-gray-600"><%= vehicle.mileage ? "#{vehicle.mileage} km" : 'Não informado' %></td>
+                <td class="px-4 py-3">
+                  <div class="flex justify-end space-x-2">
+                    <%= link_to edit_vehicle_path(vehicle), class: "px-3 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100 transition-colors font-medium" do %>
+                      Editar
+                    <% end %>
+                    <%= link_to vehicle_path(vehicle),
+                                data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir este veículo?' },
+                                class: "px-3 py-1 bg-red-50 text-red-600 rounded text-xs hover:bg-red-100 transition-colors font-medium" do %>
+                      Excluir
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if @vehicles.empty? %>
+      <div class="text-center py-12">
+        <div class="icon-car text-6xl text-gray-300 mb-4"></div>
+        <p class="text-gray-600">Nenhum veículo cadastrado</p>
+      </div>
+    <% end %>
+  </main>
+  
+  <%= render 'shared/footer' %>
+</div>

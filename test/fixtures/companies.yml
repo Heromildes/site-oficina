@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  fantasy_name: MyString
+  cnpj: MyString
+  address: MyText
+  phone: MyString
+
+two:
+  fantasy_name: MyString
+  cnpj: MyString
+  address: MyText
+  phone: MyString

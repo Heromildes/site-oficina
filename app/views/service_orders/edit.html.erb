@@ -1,0 +1,420 @@
+<div class="min-h-screen bg-gray-50 flex flex-col" x-data="serviceOrderForm()" x-init="init()">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <h1 class="text-3xl font-bold text-[#1A1A1A] mb-6">Ordens de Serviço</h1>
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-8">
+      <h2 class="text-2xl font-bold text-[#1A1A1A] mb-6">Editar Ordem de Serviço</h2>
+      
+      <%= form_with model: @service_order, local: true, class: "space-y-4", onsubmit: "prepareFormData(event)" do |f| %>
+        <% if @service_order.errors.any? %>
+          <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+            <ul>
+              <% @service_order.errors.full_messages.each do |message| %>
+                <li><%= message %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+
+        <div>
+          <%= f.label :vehicle_id, "Veículo", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= f.collection_select :vehicle_id, @vehicles, :id, :full_display, { prompt: "Selecione um veículo", selected: @service_order.vehicle_id }, { 
+              class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer",
+              style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;",
+              "@change" => "updateVehicleData($event.target.value)"
+            } %>
+        </div>
+
+        <div>
+          <%= f.label :client_request, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+            Solicitação do Cliente <span class="text-red-500">*</span>
+          <% end %>
+          <%= f.text_area :client_request, rows: 3, placeholder: "Relato do cliente e situação do veículo...", class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+        </div>
+
+        <div>
+          <%= f.label :services, class: "block text-sm font-medium text-gray-700 mb-2" do %>
+            Serviços Executados <span class="text-red-500">*</span>
+          <% end %>
+          <%= f.text_area :services, rows: 3, placeholder: "Descreva os serviços executados...", class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]", required: true %>
+        </div>
+
+        <!-- Datas -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <%= f.label :entry_date, "Data de Entrada", class: "block text-sm font-medium text-gray-700 mb-2" do %>
+              Data de Entrada <span class="text-red-500">*</span>
+            <% end %>
+            <div class="relative">
+              <%= f.date_field :entry_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] date-field-custom", required: true, style: "padding-right: 2.5rem;" %>
+              <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div>
+            <%= f.label :delivery_date, "Data de Entrega", class: "block text-sm font-medium text-gray-700 mb-2" do %>
+              Data de Entrega <span class="text-red-500">*</span>
+            <% end %>
+            <div class="relative">
+              <%= f.date_field :delivery_date, class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] date-field-custom", required: true, style: "padding-right: 2.5rem;" %>
+              <div class="absolute right-3 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Peças Utilizadas -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="block text-sm font-medium text-gray-700">Peças Utilizadas</label>
+            <div class="flex gap-2">
+              <button type="button" @click="addPart()" class="text-[#FF6B35] hover:opacity-80 flex items-center space-x-1 text-sm font-medium">
+                <div class="icon-plus text-lg"></div>
+                <span>Adicionar Manualmente</span>
+              </button>
+              <button type="button" @click="showInventorySearch = true; setTimeout(() => loadInventoryItems(), 100)" class="text-[#FF6B35] hover:opacity-80 flex items-center space-x-1 border-l border-gray-300 pl-2 text-sm font-medium">
+                <div class="icon-search text-lg"></div>
+                <span>Buscar no Estoque</span>
+              </button>
+            </div>
+          </div>
+          
+          <div x-show="parts.length === 0" class="text-sm text-gray-500 py-4 border border-gray-200 rounded-lg mb-3">
+            Nenhuma peça adicionada. Use "Adicionar Manualmente" para criar um item ou "Buscar no Estoque" para selecionar itens cadastrados.
+          </div>
+          
+          <div x-show="parts.length > 0" class="border border-gray-200 rounded-lg overflow-hidden mb-3">
+            <table class="w-full text-sm">
+              <thead>
+                <tr class="bg-gray-50 border-b border-gray-200">
+                  <th class="px-3 py-2 text-left font-medium text-gray-700" style="width: 80px;">Quantidade</th>
+                  <th class="px-3 py-2 text-left font-medium text-gray-700">Descrição do Item</th>
+                  <th class="px-3 py-2 text-left font-medium text-gray-700" style="width: 120px;">Preço</th>
+                  <th class="px-3 py-2 text-center font-medium text-gray-700" style="width: 50px;"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(part, index) in parts" :key="index">
+                  <tr class="border-b border-gray-200 hover:bg-gray-50">
+                    <td class="px-3 py-2">
+                      <input type="number" x-model.number="part.quantity" min="1" step="1" class="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF6B35]" @input="updateTotal()" required />
+                    </td>
+                    <td class="px-3 py-2">
+                      <input type="text" x-model="part.description" placeholder="Descrição" class="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF6B35]" required />
+                    </td>
+                    <td class="px-3 py-2">
+                      <input type="number" x-model.number="part.unit_price" min="0" step="0.01" placeholder="0.00" class="w-full px-2 py-1 border border-gray-300 rounded text-sm focus:outline-none focus:border-[#FF6B35]" @input="updateTotal()" required />
+                    </td>
+                    <td class="px-3 py-2 text-center">
+                      <button type="button" @click="removePart(index)" class="text-red-600 hover:text-red-800">
+                        <div class="icon-trash-2 text-lg"></div>
+                      </button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+          
+          <div class="mb-4">
+            <p class="text-lg font-bold text-[#1A1A1A]">
+              Valor Total: <span class="text-[#FF6B35]">R$ <span x-text="calculatedTotal.toFixed(2)">0.00</span></span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Formas de Pagamento -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="block text-sm font-medium text-gray-700">Formas de Pagamento</label>
+            <button type="button" @click="addPaymentMethod()" class="text-[#FF6B35] hover:opacity-80 flex items-center space-x-1 text-sm font-medium">
+              <div class="icon-plus text-lg"></div>
+              <span>Adicionar</span>
+            </button>
+          </div>
+          
+          <div class="space-y-2" x-show="paymentMethods.length > 0">
+            <template x-for="(pm, index) in paymentMethods" :key="index">
+              <div class="flex items-center space-x-2 mb-2 flex-wrap">
+                <select x-model="pm.method" class="flex-1 min-w-[200px] px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer" style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;" required>
+                  <option value="">Selecione</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                  <option value="Cartão de Crédito">Cartão de Crédito</option>
+                  <option value="Cartão de Débito">Cartão de Débito</option>
+                  <option value="PIX">PIX</option>
+                  <option value="Transferência Bancária">Transferência Bancária</option>
+                  <option value="Boleto">Boleto</option>
+                  <option value="Aguardando Informação do Cliente">Aguardando Informação do Cliente</option>
+                </select>
+                <input 
+                  type="number" 
+                  x-model.number="pm.value" 
+                  step="0.01" 
+                  placeholder="R$ Valor" 
+                  class="w-32 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[#FF6B35]" 
+                  :disabled="pm.method === 'Aguardando Informação do Cliente'"
+                  :class="{ 'bg-gray-100 cursor-not-allowed': pm.method === 'Aguardando Informação do Cliente' }"
+                  :required="pm.method !== 'Aguardando Informação do Cliente' && pm.method !== ''"
+                />
+                <input 
+                  type="number" 
+                  x-model.number="pm.installments" 
+                  min="1" 
+                  max="12" 
+                  placeholder="Parcelas" 
+                  class="w-24 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-[#FF6B35]"
+                  x-show="pm.method === 'Cartão de Crédito'"
+                  :required="pm.method === 'Cartão de Crédito'"
+                />
+                <button type="button" @click="removePaymentMethod(index)" class="text-red-500 hover:opacity-80 flex items-center">
+                  <div class="icon-trash-2 text-lg"></div>
+                </button>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Observações Adicionais -->
+        <div>
+          <%= f.label :additional_observations, "Observações Adicionais", class: "block text-sm font-medium text-gray-700 mb-2" %>
+          <%= f.text_area :additional_observations, rows: 3, placeholder: "Observações adicionais sobre a ordem de serviço...", class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+        </div>
+
+        <!-- Status de Execução -->
+        <div>
+          <%= f.label :execution_status, "Status de Execução", class: "block text-sm font-medium text-gray-700 mb-2" do %>
+            Status de Execução <span class="text-red-500">*</span>
+          <% end %>
+          <%= f.select :execution_status, options_for_select([
+            ['Aguardando aprovação', 'Aguardando aprovação'],
+            ['Aguardando Pagamento', 'Aguardando Pagamento'],
+            ['Não iniciado', 'Não iniciado'],
+            ['Em Andamento', 'Em Andamento'],
+            ['Finalizado', 'Finalizado']
+          ], @service_order.execution_status || 'Em Andamento'), {}, { 
+            class: "w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer",
+            style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;",
+            required: true
+          } %>
+        </div>
+
+        <!-- Hidden field para total_value -->
+        <%= f.hidden_field :total_value, "x-bind:value" => "calculatedTotal" %>
+
+        <!-- Hidden fields para parts e payment_methods -->
+        <%= hidden_field_tag "service_order[parts]", "", "x-bind:value" => "JSON.stringify(parts)" %>
+        <%= hidden_field_tag "service_order[payment_methods]", "", "x-bind:value" => "JSON.stringify(paymentMethods)" %>
+
+        <div class="flex space-x-3 pt-4">
+          <%= f.submit "Atualizar", class: "bg-[#FF6B35] text-white px-6 py-3 rounded-xl font-semibold hover:bg-[#e55a00] transition-colors duration-300 shadow-lg hover:shadow-xl transform hover:-translate-y-1 cursor-pointer" %>
+          <%= link_to "Cancelar", service_orders_path, class: "border-2 border-[#FF6B35] text-[#FF6B35] px-6 py-3 rounded-xl font-semibold hover:bg-[#FF6B35] hover:text-white transition-colors duration-300" %>
+        </div>
+      <% end %>
+    </div>
+  </main>
+  
+  <%= render 'shared/footer' %>
+
+  <!-- Modal de Busca no Estoque -->
+  <div x-show="showInventorySearch" x-cloak class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" @click.self="showInventorySearch = false">
+    <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full mx-4 max-h-[90vh] flex flex-col">
+      <div class="p-4 border-b flex justify-between items-center">
+        <h3 class="text-lg font-bold text-[#1A1A1A]">Buscar Peça no Estoque</h3>
+        <button @click="showInventorySearch = false" class="text-gray-500 hover:text-gray-700">
+          <div class="icon-x text-xl"></div>
+        </button>
+      </div>
+      <div class="p-4 border-b">
+        <input type="text" x-model="inventorySearchTerm" placeholder="Buscar por descrição ou código..." class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" />
+      </div>
+      <div class="flex-1 overflow-y-auto p-4">
+        <template x-if="loadingInventory">
+          <p class="text-center text-gray-500">Carregando...</p>
+        </template>
+        <template x-if="!loadingInventory && filteredInventory.length === 0">
+          <p class="text-center text-gray-500">Nenhum item encontrado no estoque.</p>
+        </template>
+        <template x-if="!loadingInventory && filteredInventory.length > 0">
+          <div class="space-y-2">
+            <template x-for="item in filteredInventory" :key="item.id">
+              <div @click="selectInventoryItem(item)" class="p-3 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                <div class="flex justify-between items-start">
+                  <div class="flex-1">
+                    <p class="font-semibold text-[#1A1A1A]" x-text="item.description || 'Sem descrição'"></p>
+                    <template x-if="item.internalCode">
+                      <p class="text-sm text-gray-500" x-text="'Código: ' + item.internalCode"></p>
+                    </template>
+                  </div>
+                  <div class="text-right ml-4">
+                    <p class="font-bold text-[#FF6B35]" x-text="'R$ ' + (parseFloat(item.salePrice || 0).toFixed(2))"></p>
+                    <template x-if="item.quantity !== undefined">
+                      <p class="text-xs text-gray-500" x-text="'Estoque: ' + item.quantity"></p>
+                    </template>
+                  </div>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function serviceOrderForm() {
+  return {
+    parts: [],
+    paymentMethods: [],
+    showInventorySearch: false,
+    inventoryItems: [],
+    filteredInventory: [],
+    inventorySearchTerm: '',
+    loadingInventory: false,
+    calculatedTotal: <%= @service_order.total_value || 0 %>,
+    vehicles: <%= @vehicles.map { |v| { id: v.id, info: v.full_info, plate: v.plate, client: v.client&.name || '' } }.to_json.html_safe %>,
+
+    init() {
+      // Carregar parts existentes
+      try {
+        const existingParts = <%= @existing_parts.to_json.html_safe %>;
+        console.log('Existing parts from server:', existingParts);
+        
+        if (Array.isArray(existingParts) && existingParts.length > 0) {
+          this.parts = existingParts.map(p => ({
+            description: p.description || '',
+            quantity: parseInt(p.quantity || 1),
+            unit_price: parseFloat(p.unit_price || 0),
+            inventory_id: p.inventory_id || null
+          }));
+          console.log('Loaded parts:', this.parts);
+        } else {
+          this.parts = [];
+        }
+      } catch (e) {
+        console.error('Error loading parts:', e);
+        this.parts = [];
+      }
+
+      // Carregar payment methods existentes
+      try {
+        const existingPaymentMethods = <%= @existing_payment_methods.to_json.html_safe %>;
+        console.log('Existing payment methods from server:', existingPaymentMethods);
+        
+        if (Array.isArray(existingPaymentMethods) && existingPaymentMethods.length > 0) {
+          this.paymentMethods = existingPaymentMethods.map(pm => ({
+            method: pm.method || '',
+            value: parseFloat(pm.value || 0),
+            installments: parseInt(pm.installments || 1)
+          }));
+          console.log('Loaded payment methods:', this.paymentMethods);
+        } else {
+          this.paymentMethods = [];
+        }
+      } catch (e) {
+        console.error('Error loading payment methods:', e);
+        this.paymentMethods = [];
+      }
+
+      this.updateTotal();
+      this.$watch('inventorySearchTerm', () => this.filterInventory());
+    },
+
+    updateVehicleData(vehicleId) {
+      const vehicle = this.vehicles.find(v => v.id == vehicleId);
+      if (vehicle) {
+        // Atualizar campo hidden ou fazer via AJAX se necessário
+      }
+    },
+
+    addPart() {
+      this.parts.push({ description: '', quantity: 1, unit_price: 0, inventory_id: null });
+      this.updateTotal();
+    },
+
+    removePart(index) {
+      this.parts.splice(index, 1);
+      this.updateTotal();
+    },
+
+    addPaymentMethod() {
+      this.paymentMethods.push({ method: '', value: 0, installments: 1 });
+    },
+
+    removePaymentMethod(index) {
+      this.paymentMethods.splice(index, 1);
+    },
+
+    updateTotal() {
+      this.calculatedTotal = this.parts.reduce((sum, part) => {
+        return sum + (parseFloat(part.unit_price || 0) * parseInt(part.quantity || 1));
+      }, 0);
+      // Atualizar campo total_value
+      const totalField = document.querySelector('#service_order_total_value');
+      if (totalField) {
+        totalField.value = this.calculatedTotal.toFixed(2);
+      }
+    },
+
+    async loadInventoryItems() {
+      this.loadingInventory = true;
+      try {
+        const response = await fetch('<%= json_list_inventories_path %>');
+        if (response.ok) {
+          const items = await response.json();
+          this.inventoryItems = items || [];
+          this.filteredInventory = items || [];
+        }
+      } catch (error) {
+        console.error('Erro ao carregar estoque:', error);
+      } finally {
+        this.loadingInventory = false;
+      }
+    },
+
+    filterInventory() {
+      if (!this.inventorySearchTerm) {
+        this.filteredInventory = this.inventoryItems;
+        return;
+      }
+      const term = this.inventorySearchTerm.toLowerCase();
+      this.filteredInventory = this.inventoryItems.filter(item =>
+        (item.description || '').toLowerCase().includes(term) ||
+        (item.internalCode || '').toLowerCase().includes(term)
+      );
+    },
+
+    selectInventoryItem(item) {
+      this.parts.push({
+        inventory_id: item.id,
+        description: item.description || '',
+        unit_price: parseFloat(item.salePrice || 0),
+        quantity: 1
+      });
+      this.showInventorySearch = false;
+      this.inventorySearchTerm = '';
+      this.updateTotal();
+    },
+
+    prepareFormData(event) {
+      // Garantir que os hidden fields estejam preenchidos
+      const partsField = document.querySelector('[name="service_order[parts]"]');
+      const paymentMethodsField = document.querySelector('[name="service_order[payment_methods]"]');
+      
+      if (partsField) {
+        partsField.value = JSON.stringify(this.parts);
+      }
+      if (paymentMethodsField) {
+        paymentMethodsField.value = JSON.stringify(this.paymentMethods);
+      }
+    }
+  }
+}
+</script>

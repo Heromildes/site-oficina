@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Relatório de Contas a Receber - <%= @company&.fantasy_name || 'GL COMÉRCIO' %></title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://resource.trickle.so/vendor_lib/unpkg/lucide-static@0.516.0/font/lucide.css" rel="stylesheet">
+  <style>
+    @media print {
+      .no-print { display: none !important; }
+      body { margin: 0; font-size: 11px; }
+      .print-content { box-shadow: none !important; }
+    }
+    @page { margin: 10mm; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+  <!-- Barra de ações (não imprime) -->
+  <div class="no-print max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <%= link_to accounts_receivables_path, class: "bg-[#FF6B35] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+        <div class="icon-arrow-left text-lg"></div>
+        <span>Voltar</span>
+      <% end %>
+      <button onclick="window.print()" class="bg-[#1A1A1A] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2">
+        <div class="icon-printer text-lg"></div>
+        <span>Imprimir</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtro de datas -->
+  <div class="no-print max-w-7xl mx-auto px-4 mb-6">
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h3 class="text-lg font-bold text-[#1A1A1A] mb-4">Selecionar Período</h3>
+      <%= form_with url: report_accounts_receivables_path, method: :get, local: true, class: "flex flex-wrap items-end gap-4" do |f| %>
+        <div>
+          <%= f.label :startDate, "Data Início", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.date_field :startDate, value: params[:startDate], class: "px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+        </div>
+        <div>
+          <%= f.label :endDate, "Data Fim", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.date_field :endDate, value: params[:endDate], class: "px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+        </div>
+        <div>
+          <%= f.submit "Gerar Relatório", class: "bg-[#FF6B35] text-white px-6 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <% if params[:startDate].present? && params[:endDate].present? %>
+    <div class="max-w-7xl mx-auto px-4 pb-8 print-content">
+      <div class="bg-white rounded-lg shadow-md overflow-hidden">
+
+        <!-- Cabeçalho profissional -->
+        <div class="bg-[#1A1A1A] text-white p-6">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+              <%= image_tag "logo-gl-branco.png", alt: "Logo", class: "w-14 h-14 object-contain", onerror: "this.style.display='none'" %>
+              <div>
+                <h1 class="text-2xl font-bold"><%= @company&.fantasy_name || 'GL COMÉRCIO' %></h1>
+                <% if @company&.cnpj.present? %>
+                  <p class="text-gray-300 text-sm">CNPJ: <%= @company.cnpj %></p>
+                <% end %>
+                <% if @company&.address.present? %>
+                  <p class="text-gray-300 text-sm"><%= @company.address %></p>
+                <% end %>
+                <% if @company&.phone.present? %>
+                  <p class="text-gray-300 text-sm">Contato: <%= @company.phone %></p>
+                <% end %>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-sm text-gray-300">Relatório de</p>
+              <p class="text-xl font-bold text-[#FF6B35]">Contas a Receber</p>
+              <p class="text-sm text-gray-300 mt-1">
+                <%= Date.parse(params[:startDate]).strftime('%d/%m/%Y') %> a <%= Date.parse(params[:endDate]).strftime('%d/%m/%Y') %>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Linha de destaque laranja -->
+        <div class="h-1 bg-[#FF6B35]"></div>
+
+        <%
+          total_receber = @accounts_receivables.select { |a| !a.is_received }.sum { |a| a.value.to_f }
+          total_recebido = @accounts_receivables.select { |a| a.is_received }.sum { |a| a.value.to_f }
+          total_geral = @accounts_receivables.sum { |a| a.value.to_f }
+        %>
+
+        <!-- Resumo -->
+        <div class="grid grid-cols-3 gap-4 p-6 bg-gray-50 border-b">
+          <div class="text-center">
+            <p class="text-sm text-gray-600">Total Geral</p>
+            <p class="text-xl font-bold text-[#1A1A1A]">R$ <%= number_with_precision(total_geral, precision: 2) %></p>
+          </div>
+          <div class="text-center">
+            <p class="text-sm text-gray-600">A Receber</p>
+            <p class="text-xl font-bold text-[#FF6B35]">R$ <%= number_with_precision(total_receber, precision: 2) %></p>
+          </div>
+          <div class="text-center">
+            <p class="text-sm text-gray-600">Recebido</p>
+            <p class="text-xl font-bold text-green-600">R$ <%= number_with_precision(total_recebido, precision: 2) %></p>
+          </div>
+        </div>
+
+        <!-- Tabela -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-gray-100 border-b-2">
+              <tr>
+                <th class="px-4 py-3 text-left font-semibold text-gray-700">Data</th>
+                <th class="px-4 py-3 text-left font-semibold text-gray-700">Descrição</th>
+                <th class="px-4 py-3 text-left font-semibold text-gray-700">Categoria</th>
+                <th class="px-4 py-3 text-right font-semibold text-gray-700">Valor</th>
+                <th class="px-4 py-3 text-left font-semibold text-gray-700">Status</th>
+                <th class="px-4 py-3 text-left font-semibold text-gray-700">Dt. Recebimento</th>
+                <th class="px-4 py-3 text-left font-semibold text-gray-700">Forma Receb.</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @accounts_receivables.each_with_index do |account, index| %>
+                <tr class="<%= index.even? ? 'bg-white' : 'bg-gray-50' %> border-b">
+                  <td class="px-4 py-3"><%= account.created_at.strftime('%d/%m/%Y') %></td>
+                  <td class="px-4 py-3">
+                    <div class="font-medium"><%= account.description || 'N/A' %></div>
+                    <% if account.observations.present? %>
+                      <div class="text-xs text-gray-500"><%= account.observations %></div>
+                    <% end %>
+                  </td>
+                  <td class="px-4 py-3"><%= account.category || 'N/A' %></td>
+                  <td class="px-4 py-3 text-right font-medium">R$ <%= number_with_precision(account.value || 0, precision: 2) %></td>
+                  <td class="px-4 py-3">
+                    <span class="px-2 py-1 rounded text-xs font-medium <%= account.is_received ? 'bg-green-100 text-green-800' : 'bg-orange-100 text-orange-800' %>">
+                      <%= account.is_received ? 'Recebido' : 'A Receber' %>
+                    </span>
+                  </td>
+                  <td class="px-4 py-3"><%= account.receipt_date&.strftime('%d/%m/%Y') || '-' %></td>
+                  <td class="px-4 py-3"><%= account.payment_method || '-' %></td>
+                </tr>
+              <% end %>
+            </tbody>
+            <tfoot class="bg-[#1A1A1A] text-white">
+              <tr>
+                <td colspan="3" class="px-4 py-3 font-bold">TOTAL</td>
+                <td class="px-4 py-3 text-right font-bold">R$ <%= number_with_precision(total_geral, precision: 2) %></td>
+                <td colspan="3" class="px-4 py-3"></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <% if @accounts_receivables.empty? %>
+          <div class="text-center py-12">
+            <p class="text-gray-500">Nenhuma conta a receber encontrada no período selecionado.</p>
+          </div>
+        <% end %>
+
+        <!-- Rodapé do relatório -->
+        <div class="p-4 bg-gray-50 border-t text-center">
+          <p class="text-xs text-gray-500">
+            Relatório gerado em <%= Time.current.strftime('%d/%m/%Y às %H:%M') %> - <%= @company&.fantasy_name || 'GL COMÉRCIO' %>
+          </p>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="text-center py-12 bg-white rounded-lg shadow">
+        <div class="icon-file-text text-6xl text-gray-300 mb-4"></div>
+        <p class="text-gray-600">Selecione o período desejado e clique em "Gerar Relatório".</p>
+      </div>
+    </div>
+  <% end %>
+
+</body>
+</html>

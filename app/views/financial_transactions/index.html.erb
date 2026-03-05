@@ -1,0 +1,203 @@
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-[#1A1A1A]">Financeiro</h1>
+      <div class="flex items-center gap-3">
+        <!-- Ícone de pesquisa/filtro -->
+        <div class="relative" x-data="{ showFilter: false }">
+          <button
+            @click="showFilter = !showFilter"
+            class="bg-white border-2 border-[#FF6B35] text-[#FF6B35] px-3 py-2 rounded-lg hover:bg-[#FF6B35] hover:text-white transition-colors flex items-center gap-2"
+            title="Filtrar"
+          >
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </button>
+          <div 
+            x-show="showFilter"
+            x-cloak
+            @click.away="showFilter = false"
+            class="absolute right-0 mt-2 bg-white rounded-lg shadow-lg border p-4 z-10 min-w-[300px]"
+          >
+            <%= form_with url: financial_transactions_path, method: :get, local: true, class: "space-y-3" do |f| %>
+              <div>
+                <%= f.label :startDate, "Data Início", class: "block text-sm font-medium mb-1" %>
+                <%= f.date_field :startDate, value: params[:startDate], class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+              </div>
+              <div>
+                <%= f.label :endDate, "Data Fim", class: "block text-sm font-medium mb-1" %>
+                <%= f.date_field :endDate, value: params[:endDate], class: "w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]" %>
+              </div>
+              <div class="flex gap-2">
+                <%= link_to "Limpar", financial_transactions_path, class: "btn-outline text-sm flex-1 text-center bg-gray-100 text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-200" %>
+                <%= f.submit "Aplicar", class: "bg-[#FF6B35] text-white px-3 py-2 rounded-lg hover:opacity-90 text-sm flex-1 cursor-pointer" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Abas de navegação -->
+    <div class="border-b mb-6">
+      <nav class="flex space-x-4">
+        <%= link_to accounts_payables_path, 
+            class: "py-3 px-4 font-medium border-b-2 transition-colors #{current_page?(accounts_payables_path) ? 'border-[#FF6B35] text-[#FF6B35]' : 'border-transparent text-gray-500 hover:text-gray-700'}" do %>
+          Contas a Pagar
+        <% end %>
+        <%= link_to accounts_receivables_path, 
+            class: "py-3 px-4 font-medium border-b-2 transition-colors #{current_page?(accounts_receivables_path) ? 'border-[#FF6B35] text-[#FF6B35]' : 'border-transparent text-gray-500 hover:text-gray-700'}" do %>
+          Contas a Receber
+        <% end %>
+        <%= link_to financial_transactions_path, 
+            class: "py-3 px-4 font-medium border-b-2 transition-colors #{current_page?(financial_transactions_path) ? 'border-[#FF6B35] text-[#FF6B35]' : 'border-transparent text-gray-500 hover:text-gray-700'}" do %>
+          Lançamentos
+        <% end %>
+      </nav>
+    </div>
+
+    <!-- Título da aba atual -->
+    <div class="flex justify-between items-center mb-6">
+      <h2 class="text-2xl font-bold text-[#1A1A1A]">Lançamentos</h2>
+    </div>
+
+    <% 
+      total_receitas = @financial_transactions.select { |t| t[:type] == 'receita' }.sum { |t| t[:value].to_f }
+      total_despesas = @financial_transactions.select { |t| t[:type] == 'despesa' }.sum { |t| t[:value].to_f }
+      saldo = total_receitas - total_despesas
+    %>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Total Receitas</p>
+            <p class="text-2xl font-bold text-green-600">R$ <%= number_with_precision(total_receitas, precision: 2) %></p>
+          </div>
+          <div class="w-12 h-12 rounded-lg bg-green-100 flex items-center justify-center">
+            <div class="icon-trending-up text-xl text-green-600"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Total Despesas</p>
+            <p class="text-2xl font-bold text-red-600">R$ <%= number_with_precision(total_despesas, precision: 2) %></p>
+          </div>
+          <div class="w-12 h-12 rounded-lg bg-red-100 flex items-center justify-center">
+            <div class="icon-trending-down text-xl text-red-600"></div>
+          </div>
+        </div>
+      </div>
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm text-gray-600">Saldo</p>
+            <p class="text-2xl font-bold <%= saldo >= 0 ? 'text-blue-600' : 'text-red-600' %>">R$ <%= number_with_precision(saldo, precision: 2) %></p>
+          </div>
+          <div class="w-12 h-12 rounded-lg bg-blue-100 flex items-center justify-center">
+            <div class="icon-wallet text-xl text-blue-600"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="bg-white rounded-lg shadow-md overflow-hidden">
+      <div class="p-6 border-b border-gray-200">
+        <h3 class="text-xl font-bold text-[#1A1A1A]">Relação de Operações Financeiras</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-50 border-b-2">
+            <tr>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Data</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Tipo</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Descrição</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Categoria</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Modalidade</th>
+              <th class="px-3 py-3 text-right font-semibold text-gray-700">Valor</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Usuário</th>
+              <th class="px-3 py-3 text-left font-semibold text-gray-700">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @financial_transactions.each do |item| %>
+              <tr class="border-b hover:bg-gray-50">
+                <td class="px-3 py-3">
+                  <% 
+                    date_value = item[:date]
+                    if date_value.is_a?(Date) || date_value.is_a?(Time) || date_value.is_a?(DateTime) || date_value.is_a?(ActiveSupport::TimeWithZone)
+                      formatted_date = date_value.strftime('%d/%m/%Y')
+                    elsif date_value.present?
+                      begin
+                        formatted_date = date_value.to_date.strftime('%d/%m/%Y')
+                      rescue
+                        formatted_date = date_value.to_s
+                      end
+                    else
+                      formatted_date = 'N/A'
+                    end
+                  %>
+                  <%= formatted_date %>
+                </td>
+                <td class="px-3 py-3">
+                  <span class="px-2 py-1 rounded text-xs font-medium <%= item[:type] == 'receita' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800' %>">
+                    <%= item[:type] == 'receita' ? 'Receita' : 'Despesa' %>
+                  </span>
+                </td>
+                <td class="px-3 py-3">
+                  <div class="font-medium"><%= item[:description] || 'N/A' %></div>
+                  <% if item[:observations].present? %>
+                    <div class="text-xs text-gray-500 mt-1"><%= item[:observations] %></div>
+                  <% end %>
+                  <% if item[:source] %>
+                    <div class="text-xs text-blue-600 mt-1"><%= item[:source] %></div>
+                  <% end %>
+                </td>
+                <td class="px-3 py-3"><%= item[:category] || 'N/A' %></td>
+                <td class="px-3 py-3"><%= item[:payment_method] || 'N/A' %></td>
+                <td class="px-3 py-3 text-right <%= item[:type] == 'receita' ? 'text-green-600 font-bold' : 'text-red-600 font-bold' %>">
+                  <%= item[:type] == 'receita' ? '+' : '-' %>R$ <%= number_with_precision(item[:value] || 0, precision: 2) %>
+                </td>
+                <td class="px-3 py-3 text-xs text-gray-600"><%= item[:user_name] || 'N/A' %></td>
+                <td class="px-3 py-3">
+                  <% if item[:transaction] %>
+                    <%= link_to "Editar", edit_financial_transaction_path(item[:transaction]), class: "text-blue-600 hover:text-blue-900 mr-3 text-sm" %>
+                    <%= link_to "Excluir", financial_transaction_path(item[:transaction]),
+                                data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir esta transação?' },
+                                class: "text-red-600 hover:text-red-900 text-sm" %>
+                  <% elsif item[:payable] %>
+                    <%= link_to "Editar", edit_accounts_payable_path(item[:payable]), class: "text-blue-600 hover:text-blue-900 mr-3 text-sm" %>
+                    <%= link_to "Excluir", accounts_payable_path(item[:payable]),
+                                data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir esta conta a pagar?' },
+                                class: "text-red-600 hover:text-red-900 text-sm" %>
+                  <% elsif item[:receivable] %>
+                    <%= link_to "Editar", edit_accounts_receivable_path(item[:receivable]), class: "text-blue-600 hover:text-blue-900 mr-3 text-sm" %>
+                    <%= link_to "Excluir", accounts_receivable_path(item[:receivable]),
+                                data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir esta conta a receber?' },
+                                class: "text-red-600 hover:text-red-900 text-sm" %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <% if @financial_transactions.empty? %>
+      <div class="text-center py-12 bg-white rounded-lg shadow">
+        <div class="icon-wallet text-6xl text-gray-300 mb-4"></div>
+        <p class="text-gray-600">Nenhuma transação encontrada</p>
+      </div>
+    <% end %>
+  </main>
+  
+  <%= render 'shared/footer' %>
+</div>
+

@@ -1,0 +1,203 @@
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-[#1A1A1A]">Controle de Estoque</h1>
+      <div class="flex space-x-2">
+        <%= link_to curva_abc_inventories_path, class: "bg-[#1A1A1A] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+          <div class="icon-download text-lg"></div>
+          <span>Relatório Curva ABC</span>
+        <% end %>
+        <%= link_to new_inventory_path, class: "bg-[#FF6B35] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+          <div class="icon-plus text-lg"></div>
+          <span>Nova Peça</span>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-4">
+      <div class="flex space-x-4">
+        <input type="text" id="search-input" placeholder="Buscar por descrição ou código..." 
+               class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]"
+               oninput="filterTable()">
+        <select id="sort-select" class="w-48 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer"
+                onchange="sortTable()"
+                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
+          <option value="description" selected>Ordem Alfabética</option>
+          <option value="sale_price">Valor de Venda</option>
+          <option value="last_purchase_date">Data Última Compra</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b-2">
+          <tr>
+            <th class="px-3 py-3 text-left font-semibold">Código</th>
+            <th class="px-3 py-3 text-left font-semibold">Descrição</th>
+            <th class="px-3 py-3 text-center font-semibold">Estoque</th>
+            <th class="px-3 py-3 text-right font-semibold">Compra</th>
+            <th class="px-3 py-3 text-right font-semibold">Venda</th>
+            <th class="px-3 py-3 text-center font-semibold">Lucro %</th>
+            <th class="px-3 py-3 text-right font-semibold">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @inventories.each do |item| %>
+            <% 
+              low_stock = (item.quantity.to_i < item.min_quantity.to_i) && item.min_quantity.to_i > 0
+              purchase_price = item.purchase_price.to_f
+              sale_price = item.sale_price.to_f
+              profit = purchase_price > 0 ? (((sale_price - purchase_price) / purchase_price) * 100).round(1) : 0
+            %>
+            <tr class="inventory-row border-b hover:bg-gray-50 <%= 'bg-red-50' if low_stock %>"
+                data-desc="<%= item.description&.downcase %>"
+                data-code="<%= item.internal_code&.downcase %>"
+                data-sale-price="<%= sale_price %>"
+                data-last-purchase="<%= item.last_purchase_date ? item.last_purchase_date.to_time.to_i : 0 %>">
+              <td class="px-3 py-3"><%= item.internal_code || '-' %></td>
+              <td class="px-3 py-3">
+                <div class="font-medium"><%= item.description || '' %></div>
+                <% if item.storage_location.present? %>
+                  <div class="text-xs text-gray-500"><%= item.storage_location %></div>
+                <% end %>
+              </td>
+              <td class="px-3 py-3 text-center">
+                <span class="px-2 py-1 rounded <%= low_stock ? 'bg-red-100 text-red-800' : 'bg-green-100 text-green-800' %>">
+                  <%= item.quantity || 0 %> un
+                </span>
+              </td>
+              <td class="px-3 py-3 text-right">R$ <%= number_with_precision(purchase_price, precision: 2) %></td>
+              <td class="px-3 py-3 text-right font-medium text-green-600">R$ <%= number_with_precision(sale_price, precision: 2) %></td>
+              <td class="px-3 py-3 text-center">
+                <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded"><%= profit %>%</span>
+              </td>
+              <td class="px-3 py-3">
+                <div class="flex flex-col space-y-1">
+                  <%= link_to edit_inventory_path(item), class: "px-2 py-1 bg-blue-50 text-blue-600 rounded text-xs hover:bg-blue-100 text-center" do %>
+                    Editar
+                  <% end %>
+                  <%= link_to inventory_path(item),
+                              data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir esta peça?' },
+                              class: "px-2 py-1 bg-red-50 text-red-600 rounded text-xs hover:bg-red-100 text-center block" do %>
+                    Excluir
+                  <% end %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+      
+      <% if @inventories.empty? %>
+        <div class="text-center py-12">
+          <div class="icon-package text-6xl text-gray-300 mb-4"></div>
+          <p class="text-gray-500">Nenhuma peça encontrada</p>
+        </div>
+      <% end %>
+    </div>
+  </main>
+  
+  <%= render 'shared/footer' %>
+</div>
+
+<script>
+  window.filterTable = function() {
+    const searchInput = document.getElementById('search-input');
+    if (!searchInput) return;
+    
+    const searchTerm = searchInput.value.toLowerCase();
+    const rows = document.querySelectorAll('.inventory-row');
+    
+    rows.forEach(row => {
+      const desc = row.getAttribute('data-desc') || '';
+      const code = row.getAttribute('data-code') || '';
+      if (desc.includes(searchTerm) || code.includes(searchTerm)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+    
+    // Reaplicar ordenação após filtrar
+    window.sortTable();
+  };
+  
+  window.sortTable = function() {
+    const select = document.getElementById('sort-select');
+    if (!select) return;
+    
+    const tbody = document.querySelector('tbody');
+    if (!tbody) return;
+    
+    // Buscar todas as linhas
+    const allRows = Array.from(tbody.querySelectorAll('.inventory-row'));
+    
+    // Separar linhas visíveis e ocultas
+    const visibleRows = [];
+    const hiddenRows = [];
+    
+    allRows.forEach(row => {
+      if (row.style.display !== 'none') {
+        visibleRows.push(row);
+      } else {
+        hiddenRows.push(row);
+      }
+    });
+    
+    if (visibleRows.length === 0 && allRows.length > 0) {
+      // Se não há linhas visíveis, considerar todas como visíveis
+      allRows.forEach(row => visibleRows.push(row));
+    }
+    
+    const sortBy = select.value;
+    
+    // Ordenar apenas as linhas visíveis
+    visibleRows.sort((a, b) => {
+      if (sortBy === 'description') {
+        const descA = (a.getAttribute('data-desc') || '').toLowerCase();
+        const descB = (b.getAttribute('data-desc') || '').toLowerCase();
+        return descA.localeCompare(descB);
+      } else if (sortBy === 'sale_price') {
+        const priceA = parseFloat(a.getAttribute('data-sale-price') || 0);
+        const priceB = parseFloat(b.getAttribute('data-sale-price') || 0);
+        return priceB - priceA;
+      } else if (sortBy === 'last_purchase_date') {
+        const dateA = parseInt(a.getAttribute('data-last-purchase') || 0);
+        const dateB = parseInt(b.getAttribute('data-last-purchase') || 0);
+        // Ordenar do mais recente para o mais antigo (ou nulls por último)
+        if (dateA === 0 && dateB === 0) return 0;
+        if (dateA === 0) return 1; // nulls por último
+        if (dateB === 0) return -1; // nulls por último
+        return dateB - dateA;
+      }
+      return 0;
+    });
+    
+    // Limpar tbody
+    tbody.innerHTML = '';
+    
+    // Reinserir as linhas ordenadas primeiro (visíveis)
+    visibleRows.forEach(row => {
+      tbody.appendChild(row);
+    });
+    
+    // Reinserir as linhas ocultas no final (mantendo display: none)
+    hiddenRows.forEach(row => {
+      row.style.display = 'none';
+      tbody.appendChild(row);
+    });
+  };
+  
+  // Garantir ordenação alfabética inicial quando a página carregar
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function() {
+      window.sortTable();
+    });
+  } else {
+    // DOM já está carregado
+    window.sortTable();
+  }
+</script>

@@ -1,0 +1,25 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  description: MyText
+  value: 9.99
+  category: MyString
+  observations: MyText
+  service_order: one
+  is_received: false
+  payment_method: MyString
+  receipt_date: 2025-11-18
+  user: one
+  user_name: MyString
+
+two:
+  description: MyText
+  value: 9.99
+  category: MyString
+  observations: MyText
+  service_order: two
+  is_received: false
+  payment_method: MyString
+  receipt_date: 2025-11-18
+  user: two
+  user_name: MyString

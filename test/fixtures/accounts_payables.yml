@@ -1,0 +1,27 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  description: MyText
+  value: 9.99
+  due_date: 2025-11-18
+  category: MyString
+  observations: MyText
+  is_paid: false
+  payment_method: MyString
+  bank: MyString
+  payment_date: 2025-11-18
+  user: one
+  user_name: MyString
+
+two:
+  description: MyText
+  value: 9.99
+  due_date: 2025-11-18
+  category: MyString
+  observations: MyText
+  is_paid: false
+  payment_method: MyString
+  bank: MyString
+  payment_date: 2025-11-18
+  user: two
+  user_name: MyString

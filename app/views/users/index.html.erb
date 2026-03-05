@@ -1,0 +1,68 @@
+<div class="min-h-screen bg-gray-50 flex flex-col">
+  <%= render 'shared/header' %>
+  
+  <main class="flex-1 max-w-7xl mx-auto px-4 py-8 w-full">
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-3xl font-bold text-[#1A1A1A]">Gerenciamento de Usuários</h1>
+      <%= link_to new_user_path, class: "bg-[#FF6B35] text-white px-4 py-2 rounded-lg hover:opacity-90 transition-opacity flex items-center space-x-2" do %>
+        <div class="icon-plus text-lg"></div>
+        <span>Novo Usuário</span>
+      <% end %>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <% @users.each do |user| %>
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow">
+          <div class="flex items-start justify-between mb-4">
+            <div class="flex items-center space-x-3">
+              <div class="w-12 h-12 rounded-full bg-purple-100 flex items-center justify-center">
+                <div class="icon-user text-xl text-purple-600"></div>
+              </div>
+              <div>
+                <h3 class="font-bold text-[#1A1A1A]"><%= user.name %></h3>
+                <p class="text-sm text-gray-600">@<%= user.username %></p>
+              </div>
+            </div>
+            <% if user.is_admin? %>
+              <span class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs font-medium">Admin</span>
+            <% end %>
+          </div>
+          <div class="space-y-2 text-sm">
+            <p class="text-gray-600">
+              <span class="font-medium">Função:</span> <%= user.role || 'Não informado' %>
+            </p>
+            <p class="text-gray-600">
+              <span class="font-medium">CPF:</span> <%= user.cpf || 'Não informado' %>
+            </p>
+            <% if user.permissions.present? && user.permissions.is_a?(Array) %>
+              <p class="text-gray-600">
+                <span class="font-medium">Permissões:</span> 
+                <span class="text-xs"><%= translate_permissions(user.permissions).join(', ') %></span>
+              </p>
+            <% end %>
+          </div>
+          <div class="flex space-x-2 mt-4 pt-4 border-t border-gray-200">
+            <%= link_to edit_user_path(user), class: "flex-1 px-3 py-2 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition-colors text-sm font-medium text-center" do %>
+              Editar
+            <% end %>
+            <%= link_to user_path(user),
+                        data: { turbo_method: :delete, turbo_confirm: 'Deseja realmente excluir este usuário?' },
+                        class: "flex-1 px-3 py-2 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors text-sm font-medium text-center" do %>
+              Excluir
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <% if @users.empty? %>
+      <div class="text-center py-12">
+        <div class="icon-users text-6xl text-gray-300 mb-4"></div>
+        <p class="text-gray-600">Nenhum usuário cadastrado</p>
+      </div>
+    <% end %>
+  </main>
+  
+  <%= render 'shared/footer' %>
+</div>
+
