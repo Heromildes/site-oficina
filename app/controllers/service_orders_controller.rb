@@ -2,7 +2,15 @@ class ServiceOrdersController < ApplicationController
   before_action :set_service_order, only: [:show, :edit, :update, :destroy, :print]
 
   def index
-    @service_orders = ServiceOrder.where(soft_delete: false).order(id: :desc)
+    @service_orders = ServiceOrder.where(soft_delete: false).includes(:client)
+    case params[:sort]
+    when 'alfabetica'
+      @service_orders = @service_orders.order(Arel.sql("COALESCE(client_name, '') ASC"))
+    when 'antigo'
+      @service_orders = @service_orders.order(id: :asc)
+    else
+      @service_orders = @service_orders.order(id: :desc)
+    end
   end
 
   def show
@@ -34,7 +42,7 @@ class ServiceOrdersController < ApplicationController
   def new
     @service_order = ServiceOrder.new
     @clients = Client.where(soft_delete: false).order(:name)
-    @vehicles = Vehicle.where(soft_delete: false).includes(:client).order(:plate)
+    @vehicles = Vehicle.where(soft_delete: false).includes(:client).order('brand, model, plate')
   end
 
   def create
@@ -87,14 +95,14 @@ class ServiceOrdersController < ApplicationController
       redirect_to service_orders_path, notice: 'Ordem de serviço criada com sucesso!'
     else
       @clients = Client.where(soft_delete: false).order(:name)
-      @vehicles = Vehicle.where(soft_delete: false).includes(:client).order(:plate)
+      @vehicles = Vehicle.where(soft_delete: false).includes(:client).order('brand, model, plate')
       render :new, status: :unprocessable_entity
     end
   end
 
   def edit
     @clients = Client.where(soft_delete: false).order(:name)
-    @vehicles = Vehicle.where(soft_delete: false).includes(:client).order(:plate)
+    @vehicles = Vehicle.where(soft_delete: false).includes(:client).order('brand, model, plate')
     @existing_parts = @service_order.service_order_parts.map do |part|
       {
         description: part.description,
@@ -161,7 +169,7 @@ class ServiceOrdersController < ApplicationController
       redirect_to service_orders_path, notice: 'Ordem de serviço atualizada com sucesso!'
     else
       @clients = Client.where(soft_delete: false).order(:name)
-      @vehicles = Vehicle.where(soft_delete: false).includes(:client).order(:plate)
+      @vehicles = Vehicle.where(soft_delete: false).includes(:client).order('brand, model, plate')
       @existing_parts = @service_order.service_order_parts.map do |part|
         {
           description: part.description,

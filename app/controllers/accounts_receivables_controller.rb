@@ -35,7 +35,14 @@ class AccountsReceivablesController < ApplicationController
       @accounts_receivables = @accounts_receivables.where(category: params[:category])
     end
 
-    @accounts_receivables = @accounts_receivables.order(created_at: :desc)
+    case params[:sort]
+    when 'alfabetica'
+      @accounts_receivables = @accounts_receivables.order(:description)
+    when 'antigo'
+      @accounts_receivables = @accounts_receivables.order(created_at: :asc)
+    else
+      @accounts_receivables = @accounts_receivables.order(created_at: :desc)
+    end
 
     existing_order_ids = AccountsReceivable.where(soft_delete: false).where.not(service_order_id: nil).pluck(:service_order_id)
     @service_orders = ServiceOrder.where(soft_delete: false, execution_status: 'Finalizado')

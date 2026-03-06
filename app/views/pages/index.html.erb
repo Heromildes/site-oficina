@@ -115,6 +115,31 @@
       background: linear-gradient(135deg, rgba(255,107,0,0.12) 0%, rgba(255,107,0,0.04) 100%);
       border: 1px solid rgba(255,107,0,0.25);
     }
+    
+    /* Hero e conteudo - z-index para mobile (conteudo deve ficar acima do hero ao rolar) */
+    .hero-fixed {
+      height: 100vh;
+      height: 100dvh;
+    }
+    @supports (height: 100svh) {
+      .hero-fixed { height: 100svh; }
+    }
+    .hero-spacer {
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+    }
+    @supports (height: 100svh) {
+      .hero-spacer { height: 100svh; }
+    }
+    .conteudo-landing {
+      position: relative;
+      z-index: 10;
+      isolation: isolate;
+    }
+    #pecas, #servicos, #diferenciais, #quem-somos, #contato {
+      scroll-margin-top: 5.5rem;
+    }
   </style>
 </head>
 <body class="bg-white">
@@ -142,8 +167,8 @@
     </div>
   </header>
 
-  <!-- Hero Section -->
-  <section id="inicio" class="fixed top-0 left-0 w-full h-screen z-0 bg-[#FF6B00]" style="z-index: 1;">
+  <!-- Hero Section (fixed - em mobile usa altura dinamica para evitar sobreposicao) -->
+  <section id="inicio" class="fixed top-0 left-0 w-full bg-[#FF6B00] hero-fixed" style="z-index: 1;">
     <div class="relative z-10 h-full flex items-center">
       <div class="max-w-7xl mx-auto px-4 w-full">
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
@@ -171,11 +196,11 @@
     </div>
   </section>
 
-  <!-- Espaçador -->
-  <div class="relative" style="z-index: 2; height: 100vh; pointer-events: none;"></div>
+  <!-- Espaçador (altura do hero para scroll) -->
+  <div class="hero-spacer"></div>
 
-  <!-- Conteúdo -->
-  <div class="relative bg-white" style="z-index: 2; position: relative;">
+  <!-- Conteúdo (z-10 para ficar acima do hero fixo no mobile) -->
+  <div class="conteudo-landing relative bg-white">
     <!-- Peças -->
     <section id="pecas" class="pecas-section py-24 relative">
       <div class="max-w-7xl mx-auto px-4">

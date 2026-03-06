@@ -2,7 +2,15 @@ class ClientsController < ApplicationController
   before_action :set_client, only: [:show, :edit, :update, :destroy]
 
   def index
-    @clients = Client.where(soft_delete: false).order(:name)
+    @clients = Client.where(soft_delete: false)
+    case params[:sort]
+    when 'alfabetica'
+      @clients = @clients.order(:name)
+    when 'antigo'
+      @clients = @clients.order(created_at: :asc)
+    else
+      @clients = @clients.order(created_at: :desc)
+    end
   end
 
   def show

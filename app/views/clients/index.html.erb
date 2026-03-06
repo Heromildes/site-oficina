@@ -10,8 +10,9 @@
       <% end %>
     </div>
 
-    <div class="mb-6">
-      <input type="text" id="search-input" placeholder="Pesquisar por nome, CPF ou CNPJ..." 
+    <div class="mb-6 flex flex-col sm:flex-row gap-4">
+      <div class="flex-1">
+        <input type="text" id="search-input" placeholder="Pesquisar por nome, CPF ou CNPJ..." 
              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]"
              x-data="{ searchTerm: '' }"
              x-on:input="searchTerm = $event.target.value.toLowerCase(); 
@@ -20,6 +21,10 @@
                             const cpf = row.dataset.cpf?.toLowerCase() || '';
                             row.style.display = (name.includes(searchTerm) || cpf.includes(searchTerm)) ? '' : 'none';
                           })">
+      </div>
+      <%= form_with url: clients_path, method: :get, local: true, class: "flex items-center" do |f| %>
+        <%= f.select :sort, options_for_select([['Ordem alfabética', 'alfabetica'], ['Mais recente', 'recente'], ['Mais antigo', 'antigo']], params[:sort] || 'recente'), {}, { onchange: 'this.form.submit()', class: "w-48 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] bg-white appearance-none cursor-pointer", style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;" } %>
+      <% end %>
     </div>
 
     <div class="bg-white rounded-lg shadow-md overflow-hidden">

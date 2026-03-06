@@ -2,7 +2,15 @@ class VehiclesController < ApplicationController
   before_action :set_vehicle, only: [:show, :edit, :update, :destroy]
 
   def index
-    @vehicles = Vehicle.where(soft_delete: false).includes(:client).order(:plate)
+    @vehicles = Vehicle.where(soft_delete: false).includes(:client)
+    case params[:sort]
+    when 'alfabetica'
+      @vehicles = @vehicles.order(:plate)
+    when 'antigo'
+      @vehicles = @vehicles.order(created_at: :asc)
+    else
+      @vehicles = @vehicles.order(created_at: :desc)
+    end
   end
 
   def show

@@ -76,8 +76,15 @@ class FinancialTransactionsController < ApplicationController
       }
     end
     
-    # Ordenar por data (mais recente primeiro)
-    @financial_transactions = consolidated.sort_by { |item| item[:date] }.reverse
+    # Ordenar conforme params[:sort]
+    case params[:sort]
+    when 'alfabetica'
+      @financial_transactions = consolidated.sort_by { |item| (item[:description] || '').to_s.upcase }
+    when 'antigo'
+      @financial_transactions = consolidated.sort_by { |item| item[:date].to_s }
+    else
+      @financial_transactions = consolidated.sort_by { |item| item[:date] }.reverse
+    end
   end
 
   def show

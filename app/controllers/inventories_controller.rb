@@ -3,7 +3,15 @@ class InventoriesController < ApplicationController
   before_action -> { require_permission('inventory') }, only: [:index, :show, :new, :create, :edit, :update, :destroy, :curva_abc]
 
   def index
-    @inventories = Inventory.where(soft_delete: false).order(:description)
+    @inventories = Inventory.where(soft_delete: false)
+    case params[:sort]
+    when 'alfabetica'
+      @inventories = @inventories.order(:description)
+    when 'antigo'
+      @inventories = @inventories.order(created_at: :asc)
+    else
+      @inventories = @inventories.order(created_at: :desc)
+    end
   end
 
   def json_list

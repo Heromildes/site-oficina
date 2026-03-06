@@ -17,17 +17,13 @@
     </div>
 
     <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6 mb-4">
-      <div class="flex space-x-4">
+      <div class="flex flex-col sm:flex-row gap-4">
         <input type="text" id="search-input" placeholder="Buscar por descrição ou código..." 
                class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35]"
                oninput="filterTable()">
-        <select id="sort-select" class="w-48 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] transition-colors bg-white appearance-none cursor-pointer"
-                onchange="sortTable()"
-                style="background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;">
-          <option value="description" selected>Ordem Alfabética</option>
-          <option value="sale_price">Valor de Venda</option>
-          <option value="last_purchase_date">Data Última Compra</option>
-        </select>
+        <%= form_with url: inventories_path, method: :get, local: true, class: "flex items-center" do |f| %>
+          <%= f.select :sort, options_for_select([['Ordem alfabética', 'alfabetica'], ['Mais recente', 'recente'], ['Mais antigo', 'antigo']], params[:sort] || 'recente'), {}, { onchange: 'this.form.submit()', class: "w-48 px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:border-[#FF6B35] bg-white appearance-none cursor-pointer", style: "background-image: url('data:image/svg+xml;charset=UTF-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22currentColor%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpolyline points=%226 9 12 15 18 9%22%3E%3C/polyline%3E%3C/svg%3E'); background-repeat: no-repeat; background-position: right 0.5rem center; background-size: 1.5em 1.5em; padding-right: 2.5rem;" } %>
+        <% end %>
       </div>
     </div>
 
@@ -120,84 +116,5 @@
         row.style.display = 'none';
       }
     });
-    
-    // Reaplicar ordenação após filtrar
-    window.sortTable();
   };
-  
-  window.sortTable = function() {
-    const select = document.getElementById('sort-select');
-    if (!select) return;
-    
-    const tbody = document.querySelector('tbody');
-    if (!tbody) return;
-    
-    // Buscar todas as linhas
-    const allRows = Array.from(tbody.querySelectorAll('.inventory-row'));
-    
-    // Separar linhas visíveis e ocultas
-    const visibleRows = [];
-    const hiddenRows = [];
-    
-    allRows.forEach(row => {
-      if (row.style.display !== 'none') {
-        visibleRows.push(row);
-      } else {
-        hiddenRows.push(row);
-      }
-    });
-    
-    if (visibleRows.length === 0 && allRows.length > 0) {
-      // Se não há linhas visíveis, considerar todas como visíveis
-      allRows.forEach(row => visibleRows.push(row));
-    }
-    
-    const sortBy = select.value;
-    
-    // Ordenar apenas as linhas visíveis
-    visibleRows.sort((a, b) => {
-      if (sortBy === 'description') {
-        const descA = (a.getAttribute('data-desc') || '').toLowerCase();
-        const descB = (b.getAttribute('data-desc') || '').toLowerCase();
-        return descA.localeCompare(descB);
-      } else if (sortBy === 'sale_price') {
-        const priceA = parseFloat(a.getAttribute('data-sale-price') || 0);
-        const priceB = parseFloat(b.getAttribute('data-sale-price') || 0);
-        return priceB - priceA;
-      } else if (sortBy === 'last_purchase_date') {
-        const dateA = parseInt(a.getAttribute('data-last-purchase') || 0);
-        const dateB = parseInt(b.getAttribute('data-last-purchase') || 0);
-        // Ordenar do mais recente para o mais antigo (ou nulls por último)
-        if (dateA === 0 && dateB === 0) return 0;
-        if (dateA === 0) return 1; // nulls por último
-        if (dateB === 0) return -1; // nulls por último
-        return dateB - dateA;
-      }
-      return 0;
-    });
-    
-    // Limpar tbody
-    tbody.innerHTML = '';
-    
-    // Reinserir as linhas ordenadas primeiro (visíveis)
-    visibleRows.forEach(row => {
-      tbody.appendChild(row);
-    });
-    
-    // Reinserir as linhas ocultas no final (mantendo display: none)
-    hiddenRows.forEach(row => {
-      row.style.display = 'none';
-      tbody.appendChild(row);
-    });
-  };
-  
-  // Garantir ordenação alfabética inicial quando a página carregar
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function() {
-      window.sortTable();
-    });
-  } else {
-    // DOM já está carregado
-    window.sortTable();
-  }
 </script>

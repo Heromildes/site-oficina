@@ -3,7 +3,15 @@ class UsersController < ApplicationController
   before_action :require_admin, except: [:show]
 
   def index
-    @users = User.where(soft_delete: false).order(:name)
+    @users = User.where(soft_delete: false)
+    case params[:sort]
+    when 'alfabetica'
+      @users = @users.order(:name)
+    when 'antigo'
+      @users = @users.order(created_at: :asc)
+    else
+      @users = @users.order(created_at: :desc)
+    end
   end
 
   def show

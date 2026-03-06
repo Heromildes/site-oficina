@@ -35,7 +35,14 @@ class AccountsPayablesController < ApplicationController
       @accounts_payables = @accounts_payables.where(category: params[:category])
     end
 
-    @accounts_payables = @accounts_payables.order(due_date: :asc)
+    case params[:sort]
+    when 'alfabetica'
+      @accounts_payables = @accounts_payables.order(:description)
+    when 'antigo'
+      @accounts_payables = @accounts_payables.order(due_date: :asc)
+    else
+      @accounts_payables = @accounts_payables.order(due_date: :desc)
+    end
   end
 
   def show
