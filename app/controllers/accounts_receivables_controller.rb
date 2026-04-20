@@ -66,7 +66,7 @@ class AccountsReceivablesController < ApplicationController
     @accounts_receivable.user_id = current_user.id
     @accounts_receivable.user_name = current_user.name
     if @accounts_receivable.save
-      redirect_to accounts_receivables_path, notice: 'Conta a receber criada com sucesso!'
+      redirect_to accounts_receivables_path(month_range_query_for(@accounts_receivable)), notice: 'Conta a receber criada com sucesso!'
     else
       @accounts_receivables = filter_receivables
       load_service_orders
@@ -86,7 +86,7 @@ class AccountsReceivablesController < ApplicationController
 
   def update
     if @accounts_receivable.update(accounts_receivable_params)
-      redirect_to accounts_receivables_path, notice: 'Conta a receber atualizada com sucesso!'
+      redirect_to accounts_receivables_path(month_range_query_for(@accounts_receivable)), notice: 'Conta a receber atualizada com sucesso!'
     else
       @accounts_receivables = filter_receivables
       load_service_orders
@@ -95,8 +95,9 @@ class AccountsReceivablesController < ApplicationController
   end
 
   def destroy
+    query = month_range_query_for(@accounts_receivable)
     @accounts_receivable.update(soft_delete: true)
-    redirect_to accounts_receivables_path, notice: 'Conta a receber excluída com sucesso!'
+    redirect_to accounts_receivables_path(query), notice: 'Conta a receber excluída com sucesso!'
   end
 
   def confirm_receipt
@@ -106,7 +107,7 @@ class AccountsReceivablesController < ApplicationController
       receipt_date: receipt_date,
       payment_method: params[:payment_method]
     )
-    redirect_to accounts_receivables_path, notice: 'Recebimento confirmado com sucesso!'
+    redirect_to accounts_receivables_path(month_range_query_for(@accounts_receivable)), notice: 'Recebimento confirmado com sucesso!'
   end
 
   def report
@@ -144,5 +145,13 @@ class AccountsReceivablesController < ApplicationController
                                   .where.not(id: existing_order_ids)
                                   .includes(:client)
                                   .order(id: :desc)
+  end
+
+  def month_range_query_for(record)
+    anchor = record.created_at.to_date
+    {
+      startDate: anchor.beginning_of_month.to_s,
+      endDate: anchor.end_of_month.to_s
+    }
   end
 end
